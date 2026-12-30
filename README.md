@@ -4,7 +4,7 @@
 
 # Prompt Lens
 
-**Say what you want in plain words. Claude gets the brief an expert would write.**
+A free plugin for Claude Code. Type a rough line and press Enter.<br>It asks what only you can decide, then Claude starts from an expert's brief.
 
 [![Version](https://img.shields.io/github/v/release/joelstephen97/prompt-lens?style=flat-square&label=version&labelColor=1A1F28&color=FFB224)](https://github.com/joelstephen97/prompt-lens/releases)
 [![Claude Code 2.1.287 or newer](https://img.shields.io/badge/Claude_Code-2.1.287+-FFB224?style=flat-square&labelColor=1A1F28)](#install)
@@ -15,9 +15,7 @@
 
 </div>
 
-![A real Claude Code session. A rough line becomes a full brief after four questions.](assets/demo.gif)
-
-Prompt Lens is a free plugin for Claude Code. Type a rough line and press Enter. It asks what only you can decide, then Claude starts from an expert's brief.
+![A real Claude Code session. A rough line becomes a full brief after four questions.](assets/session.gif)
 
 | You type | Claude gets |
 |---|---|
@@ -47,9 +45,9 @@ In Prompt Lens, one expert writes down what they know in one folder. We call tha
 | Domain | It covers |
 |---|---|
 | Game development | 12 areas, such as movement, combat, enemies and levels |
-| Web game | All of the above, plus browsers, phones and touch |
+| Web game | Everything in Game development, plus browsers, phones and touch |
 | Software development | Data, security, reliability and product decisions |
-| Web apps | All of the above, plus pages, forms and dashboards |
+| Web apps | Everything in Software development, plus pages, forms and dashboards |
 | **Yours** | **[Share what you know](https://github.com/joelstephen97/prompt-lens/issues/new?template=new-skill.yml).** You don't need to write code. |
 
 ## How it works
