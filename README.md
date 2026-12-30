@@ -31,7 +31,7 @@ Type a rough line and press Enter.<br>Prompt Lens asks what only you can decide,
 
 Then start your agent in your project and type a rough line, such as `add a dash` or `add login to my api`.
 
-Claude Code gives you the full version, because only Claude Code lets a plugin replace your line. The other agents read the same knowledge and write the brief themselves. [INSTALL.md](INSTALL.md) has the steps for each agent.
+Claude Code gives you the full version: Prompt Lens asks the questions and replaces your line. In the other agents, your agent reads the same knowledge and writes the brief itself. [INSTALL.md](INSTALL.md) has the steps for each agent.
 
 ## Why
 

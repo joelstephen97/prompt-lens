@@ -9,7 +9,7 @@ Find your agent. Each part takes about a minute.
 | [Cursor, Gemini CLI, OpenCode, Copilot and others](#other-agents) | Your agent decides when to use the skill. You can also ask for it by name. |
 | [Apps with no skills](#apps-with-no-skills) | You paste the knowledge in once. |
 
-Only Claude Code lets a plugin replace your line. That is why the others work in a different way.
+The Claude Code version does the most. The knowledge is the same in all of them.
 
 ## Claude Code
 
