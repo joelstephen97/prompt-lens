@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Prompt Lens: two loose lines go into a lens and come out as one sharp prompt sign"><defs><clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath></defs><g clip-path="url(#tile)"><rect width="512" height="512" fill="#2F2BA0"/>
+<g fill="none" stroke="#A9B4FF" stroke-width="24" stroke-linecap="round"><path d="M-30 146 q28.75 38 57.5 0 q28.75 -38 57.5 0 q28.75 38 57.5 0 q28.75 -38 57.5 0"/><path d="M-30 366 q28.75 -38 57.5 0 q28.75 38 57.5 0 q28.75 -38 57.5 0 q28.75 38 57.5 0"/></g>
+<path d="M200 34 Q350 256.0 200 478 Q50 256.0 200 34Z" fill="#FFC629"/>
+<path d="M200 146 L424 256 L200 366" fill="none" stroke="#FFFFFF" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg>

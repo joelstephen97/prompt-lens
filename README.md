@@ -1,5 +1,7 @@
 # Prompt Lens
 
+![Prompt Lens: a rough line goes into a lens and comes out as a clear brief](assets/banner.png)
+
 **Say what you want in plain words. Prompt Lens asks for it the way an expert would.**
 
 It is a free plugin for Claude Code. You type a rough line and press Enter. Prompt Lens adds what an expert would say, then Claude starts work.
