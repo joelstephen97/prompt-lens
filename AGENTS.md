@@ -36,7 +36,7 @@ node tools/codex.ts
 
 The last one needs the `codex` command, but no account.
 
-GitHub Actions runs the same checks on every pull request. `main` takes changes only through a pull request that passes. To make a release, change the version in `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, and add a part to `CHANGELOG.md`. GitHub releases it after the merge.
+GitHub Actions runs the same checks on every pull request. `main` takes only commits that passed them. The owner merges with `git push origin <branch>:main`, so each commit keeps its author name. To make a release, change the version in `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, and add a part to `CHANGELOG.md`. GitHub releases it after the merge.
 
 These use the person's Claude plan, so ask first:
 
