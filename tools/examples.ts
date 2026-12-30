@@ -1,4 +1,4 @@
-// node tools/examples.ts: writes examples/*.md from real runs, uses your plan.
+// node tools/examples.ts [name]: writes examples/*.md from real runs, uses your plan.
 // Nothing is edited afterwards: what is in the files is what was sent.
 import { writeFile } from 'node:fs/promises'
 import { NEW_SESSION, refine } from '../lib/flow.ts'
@@ -12,12 +12,14 @@ const EXAMPLES: { file: string; domain: string; line: string; pick?: number[] }[
   { file: 'web-game-phones', domain: 'game-dev/web', line: 'make it work on phones' },
   { file: 'api-login', domain: 'software-dev', line: 'add login to my api' },
   { file: 'web-app-search', domain: 'software-dev/web-apps', line: 'add search to the customers page' },
+  { file: 'quant-backtest', domain: 'quant', line: 'backtest my moving average strategy' },
   { file: 'photography-portrait', domain: 'photography', line: 'plan a nice portrait photo of my friend' },
 ]
 const { packs } = await loadPacks(reader, `${ROOT}/packs`)
 packs.push(...(await templateAsPack()))
 
-await pool(EXAMPLES, 5, async ({ file, domain, line, pick = [] }) => {
+const only = process.argv[2]
+await pool(EXAMPLES.filter(one => !only || one.file === only), 5, async ({ file, domain, line, pick = [] }) => {
   const asked: string[] = []
   const out = await refine(line, packs, { ...NEW_SESSION, domain }, {
     complete,

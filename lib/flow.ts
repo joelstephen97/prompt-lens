@@ -26,6 +26,8 @@ export type Host = {
   /** Facts kept for a project from earlier sessions. */
   factsFor(project: string): Promise<{ [id: string]: string }>
   saveFacts(project: string, facts: { [id: string]: string }): Promise<void>
+  /** False: take the recommended answers and list them as assumptions. */
+  isAsking?: boolean
 }
 
 export type Outcome = {
@@ -75,7 +77,7 @@ export async function refine(text: string, packs: Pack[], before: Session, host:
       )
       if (sorted.action === 'pass' || sorted.fit === 'none') return asTyped(`sorted: ${sorted.action}/${sorted.fit}`)
       host.progress(null)
-      const choice = await chooseDomain(sorted, packs, ask)
+      const choice = await chooseDomain(sorted, packs, ask, host.isAsking !== false)
       if (choice.kind === 'no') {
         session = { ...session, isQuiet: true }
         return asTyped('said no', 'Staying quiet for this session. Type /lens on to bring it back.')
@@ -107,7 +109,13 @@ export async function refine(text: string, packs: Pack[], before: Session, host:
     for (const fact of draft.facts) if (isProjectFact(pack, fact.id) && fact.value) facts[fact.id] = fact.value
 
     const answers: Answer[] = []
+    const guesses: string[] = []
     for (const one of draft.decisions.filter(each => !(each.id in facts)).slice(0, 4)) {
+      if (host.isAsking === false) {
+        const best = one.options[0]!
+        guesses.push(`${one.header}: ${best.label}.${best.effect ? ` ${best.effect}` : ''}`)
+        continue
+      }
       const labels = one.options.map((each, i) => (i === 0 ? each.label + RECOMMENDED : each.label))
       const said = await ask(one.question, labels, chip(one.header))
       const picked = one.options[labels.indexOf(said)]
@@ -123,7 +131,7 @@ export async function refine(text: string, packs: Pack[], before: Session, host:
     }
     if (session.project && JSON.stringify(facts) !== JSON.stringify(before.facts)) await host.saveFacts(session.project, facts)
 
-    const refined = assemble(text, draft, answers, facts, source, pack.existing)
+    const refined = assemble(text, { ...draft, assumptions: [...guesses, ...draft.assumptions] }, answers, facts, source, pack.existing)
     // The original goes in whole, so paths, links, keys and flags cannot change.
     if (!refined.includes(text)) return asTyped('lost text', 'Could not keep your exact wording, so it was sent as typed.')
     session = { ...session, last: { original: text, refined } }
@@ -139,7 +147,7 @@ export async function refine(text: string, packs: Pack[], before: Session, host:
 type Choice = { kind: 'pack'; pack: Pack } | { kind: 'no' } | { kind: 'unknown'; words: string }
 type Asker = (question: string, options: string[], header: string) => Promise<string>
 
-async function chooseDomain(sorted: Sorted, packs: Pack[], ask: Asker): Promise<Choice> {
+async function chooseDomain(sorted: Sorted, packs: Pack[], ask: Asker, isAsking: boolean): Promise<Choice> {
   const likely = sorted.domains.map(id => packs.find(one => one.id === id)).filter((one): one is Pack => one !== undefined)
   const short = (pack: Pack) => titleOf(pack, packs)
   const read = (said: string): Choice => {
@@ -152,6 +160,7 @@ async function chooseDomain(sorted: Sorted, packs: Pack[], ask: Asker): Promise<
   let said: string
   if (sorted.fit === 'sure' && likely[0]) {
     const top = likely[0]
+    if (!isAsking) return { kind: 'pack', pack: top }
     const parent = packs.find(one => one.id === top.parent)
     const plain = parent ? `${parent.name}, not ${top.name.toLowerCase()}` : null
     shown = parent ? [top, parent] : [top]

@@ -1,0 +1,30 @@
+title: Signals and strategy
+topics:
+  - topic: signal
+    you_might_say: [indicator, buy signal, when to buy, moving average, rsi, crossover, alert me]
+    experts_say: [signal lag, lookback window, warm-up period, normalisation, signal decay]
+    must_cover: [the exact formula and parameters, which bar it is computed on and the first bar it can be traded on, no signal until the lookback is full]
+    often_forgotten: [compute once per closed bar and not on a bar still forming, what happens when two signals arrive together]
+    decisions: [direction]
+    related: [look-ahead, entry-exit, testing-honestly]
+  - topic: entry-exit
+    you_might_say: [buy when, sell when, stop loss, take profit, trading rules, strategy]
+    experts_say: [entry rule, exit rule, stop, time exit, re-entry rule, holding period]
+    must_cover: [a rule for every exit and not only the entry, which exit wins when two trigger in one bar, what happens to a signal while already in a position]
+    often_forgotten: [a price gap can fill a stop far below its level, a bar does not say whether its high or its low came first]
+    decisions: [direction, exit-style]
+    related: [signal, sizing, fills]
+  - topic: pairs
+    you_might_say: [pairs trading, two stocks that move together, spread, arbitrage, mean reversion]
+    experts_say: [cointegration, hedge ratio, half-life, z-score, spread stationarity]
+    must_cover: [cointegration and not only correlation, hedge ratio estimated on past data only, a stop for when the relationship breaks, costs on both legs]
+    often_forgotten: [borrow cost and availability for the short leg, testing hundreds of pairs finds false ones]
+    decisions: []
+    related: [entry-exit, testing-honestly, costs]
+  - topic: prediction-model
+    you_might_say: [predict the price, machine learning, train a model, ai trading, neural network, forecast]
+    experts_say: [forward return label, purging and embargo, walk-forward training, information coefficient, class imbalance]
+    must_cover: [predict returns or direction and never the raw price, scaling fitted on training data only, splits in time order with a gap as long as the label, a simple baseline to beat]
+    often_forgotten: [predicting tomorrow as today looks accurate on a chart and earns nothing, trading costs against the size of the predicted move]
+    decisions: [model-goal]
+    related: [testing-honestly, look-ahead]

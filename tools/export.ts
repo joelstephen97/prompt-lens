@@ -1,7 +1,9 @@
 // node tools/export.ts: writes the packs for places that have no Enter hook.
 // .agents/skills/prompt-lens: a skill for any AI agent. exports/*.txt: text for a
-// tool's custom instructions. --check fails if they are out of date.
+// tool's custom instructions. agents/filter.mjs: the free check, as plain
+// JavaScript for the Enter hooks of other agents. --check fails if they are out of date.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { stripTypeScriptTypes } from 'node:module'
 import { dirname } from 'node:path'
 import { loadPacks, renderPack, titleOf } from '../lib/packs.ts'
 import type { Pack } from '../lib/packs.ts'
@@ -16,7 +18,7 @@ const slug = (pack: Pack) => pack.id.replace(/\//g, '-')
 // Enter hook, and one request could get two briefs.
 const SKILL = '.agents/skills/prompt-lens'
 
-const RULES = `1. Decide if the request needs a brief. It does when it is short or vague, and asks you to make, plan, add, change or improve something. It does not when it is a question, a reply or a bug report, or when it already says what finished looks like.
+const RULES = `1. Decide if the request needs a brief. It does when it is short or vague, and asks you to make, plan, add, change or improve something. It does not when it is a question, a reply or a bug report, or when it already says what finished looks like. If it does not, do the request and say nothing about Prompt Lens.
 2. Pick the domain from the request and the conversation. Tell the person which one you picked and ask if it is right. Offer "no, take it as written". If they say no, do the request as written and do not offer again. If they say yes, do not ask again in this conversation.
 3. Ask at most 4 questions. Ask only what changes the result and has no answer yet. Use the decision bank and put the recommended option first.
 4. Show the brief in this order: the original request word for word, the goal, sections of precise points, what the person decided, what you assumed, what is out of scope, and the "done when" checks.
@@ -51,6 +53,9 @@ What to cover, by topic${parent ? ` (use together with the ${parent.name} text)`
 ${own.map(topic => `- ${topic.topic}: ${topic.must_cover.join(', ')}.${topic.often_forgotten.length ? ` Often forgotten: ${topic.often_forgotten.join(', ')}.` : ''}`).join('\n')}
 `
 }
+
+const filter = await readFile(`${ROOT}/lib/filter.ts`, 'utf8')
+files['agents/filter.mjs'] = `// Written by tools/export.ts from lib/filter.ts. Change that file, not this one.\n${stripTypeScriptTypes(filter.replace(/\r\n/g, '\n')).replace(/[ \t]+$/gm, '')}`
 
 const isCheck = process.argv.includes('--check')
 if (!isCheck) for (const old of ['exports', SKILL]) await rm(`${ROOT}/${old}`, { recursive: true, force: true })

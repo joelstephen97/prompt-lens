@@ -2,7 +2,7 @@
 // is what gets sent, word for word, and so is their original request.
 
 import type { Draft } from './ask.ts'
-import { inventedTokens } from './filter.ts'
+import { BRIEF_START, inventedTokens } from './filter.ts'
 
 export type Answer = { id: string; header: string; label: string; effect: string }
 
@@ -10,7 +10,7 @@ export function assemble(original: string, draft: Draft, answers: Answer[], fact
   // A path, link or key the request never had is made up: drop that line.
   const keep = (lines: string[]) => lines.map(line => line.trim()).filter(line => line && inventedTokens(line, source).length === 0)
   const bullets = (lines: string[]) => lines.map(line => `- ${line}`).join('\n')
-  const parts: string[] = [`**Original request:** ${original}`]
+  const parts: string[] = [`${BRIEF_START} ${original}`]
 
   const [goal] = keep([draft.goal])
   if (goal) parts.push(`**Goal:** ${goal}`)

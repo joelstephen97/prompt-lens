@@ -1,0 +1,166 @@
+name: ci
+
+# Every push and pull request, and every Monday against the newest release of each
+# agent. A new version in plugin.json that passes on main is released at the end.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: tests (${{ matrix.os }}, node ${{ matrix.node }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ['22']
+        include:
+          - { os: ubuntu-latest, node: '24' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: '${{ matrix.node }}' }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: '3.13' }
+      - run: python -m pip install --quiet pyyaml==6.0.3
+      - name: Every domain is complete
+        run: node tools/check.ts
+      - name: The skill and the paste-in text match the domains
+        run: node tools/export.ts --check
+      - run: node --test "tests/*.spec.ts"
+
+  claude-code:
+    name: Claude Code (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: '22' }
+      - run: npm install --global --no-audit --no-fund @anthropic-ai/claude-code
+      - run: claude --version
+      - run: claude plugin validate .
+      - name: Run the mod's tests in the real engine
+        run: claude plugin test .
+      - name: Install it in an empty profile
+        run: |
+          export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/profile"
+          mkdir -p "$CLAUDE_CONFIG_DIR"
+          claude plugin marketplace add ./
+          claude plugin install prompt-lens@prompt-lens
+          claude plugin list | tee list.txt
+          grep -q "enabled" list.txt
+
+  codex:
+    name: Codex (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: '22' }
+      - run: npm install --global --no-audit --no-fund @openai/codex
+      - run: codex --version
+      - name: Install the plugin, type a line, read what the model would get
+        run: node tools/codex.ts
+
+  skill:
+    name: the skill in other agents
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: { DISABLE_TELEMETRY: '1' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: '22' }
+      - run: npm install --global --no-audit --no-fund skills @google/gemini-cli opencode-ai
+      - name: Install it in an empty project for every agent
+        run: |
+          mkdir "$RUNNER_TEMP/project" && cd "$RUNNER_TEMP/project" && git init --quiet
+          skills add "$GITHUB_WORKSPACE" --skill prompt-lens --agent '*' --copy --yes
+          for folder in .agents .claude; do
+            diff -r "$GITHUB_WORKSPACE/.agents/skills/prompt-lens" "$folder/skills/prompt-lens"
+          done
+      - name: Gemini CLI finds it
+        run: cd "$RUNNER_TEMP/project" && GEMINI_CLI_TRUST_WORKSPACE=true gemini skills list 2>&1 | tee gemini.txt && grep -q prompt-lens gemini.txt
+      - name: OpenCode finds it
+        run: cd "$RUNNER_TEMP/project" && opencode debug skill 2>&1 | tee opencode.txt && grep -q prompt-lens opencode.txt
+
+  passed:
+    name: ci passed
+    if: always()
+    needs: [test, claude-code, codex, skill]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every job above succeeded
+        env: { RESULTS: '${{ join(needs.*.result, '' '') }}' }
+        run: |
+          echo "$RESULTS"
+          for one in $RESULTS; do [ "$one" = success ] || exit 1; done
+
+  release:
+    needs: passed
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Is this version new?
+        id: version
+        run: |
+          version=$(jq --raw-output .version .claude-plugin/plugin.json)
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "v$version is already out."
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+            awk -v head="## $version" '$0 == head {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+            grep -q '[^[:space:]]' notes.md
+          fi
+      - name: Pack the skill for apps that take a file
+        if: steps.version.outputs.new
+        run: |
+          cp LICENSE.md .agents/skills/prompt-lens/
+          cd .agents/skills && zip --recurse-paths --quiet "$GITHUB_WORKSPACE/prompt-lens-skill.zip" prompt-lens
+      - name: Sign where the file came from
+        if: steps.version.outputs.new
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with: { subject-path: prompt-lens-skill.zip }
+      - name: Release
+        if: steps.version.outputs.new
+        env: { TAG: '${{ steps.version.outputs.tag }}' }
+        run: gh release create "$TAG" prompt-lens-skill.zip --target "$GITHUB_SHA" --title "Prompt Lens ${TAG#v}" --notes-file notes.md

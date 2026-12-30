@@ -10,13 +10,17 @@ const REPLY = new Set(
 
 const MAX_WORDS = 300
 
-export type Passed = 'empty' | 'command' | 'raw' | 'reply' | 'link' | 'long'
+/** How every brief starts, so one that comes back is never refined again. */
+export const BRIEF_START = '**Original request:**'
+
+export type Passed = 'empty' | 'command' | 'raw' | 'brief' | 'reply' | 'link' | 'long'
 
 /** Why the prompt goes straight through, or null when it is worth a look. */
 export function passReason(text: string): Passed | null {
   const trimmed = text.trim()
   if (!trimmed) return 'empty'
   if (isRaw(trimmed)) return 'raw'
+  if (trimmed.startsWith(BRIEF_START)) return 'brief'
   if (/^[\/!#]/.test(trimmed)) return 'command'
   const words = trimmed.toLowerCase().split(/\s+/)
   if (words.every(word => /^(https?:\/\/|[a-z]:\\)\S+$/.test(word))) return 'link'

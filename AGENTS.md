@@ -16,13 +16,13 @@ Read `.agents/skills/prompt-lens/SKILL.md`. It tells you when to use a domain an
    - `checks.yaml`: how to tell that the work is finished.
    - `examples.md`: rough lines and what a good brief contains.
 3. Run `node tools/check.ts`. Fix what it reports.
-4. Run `node tools/export.ts`. It writes `.agents/skills` and `exports`. Don't edit those folders by hand.
+4. Run `node tools/export.ts`. It writes `.agents/skills`, `exports` and `agents/filter.mjs`. Don't edit those by hand.
 
 A good topic contains facts a beginner would not think of. Leave out general advice. If you don't know a fact, ask the expert.
 
 ## Change the code
 
-Start with `lib/flow.ts`. It follows one line from Enter to the brief. `hooks/register.ts` connects it to Claude Code.
+Start with `lib/flow.ts`. It follows one line from Enter to the brief. `hooks/register.ts` connects it to Claude Code. `agents/on-enter.mjs` is the Enter hook for agents that can only add a note, such as Codex.
 
 Run these before you finish. You need Node 22.18 or newer, and Python with PyYAML.
 
@@ -31,7 +31,12 @@ node --test "tests/*.spec.ts"
 claude plugin test .
 claude plugin validate .
 node tools/export.ts --check
+node tools/codex.ts
 ```
+
+The last one needs the `codex` command, but no account.
+
+GitHub Actions runs the same checks on every pull request. `main` takes changes only through a pull request that passes. To make a release, change the version in `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, and add a part to `CHANGELOG.md`. GitHub releases it after the merge.
 
 These use the person's Claude plan, so ask first:
 

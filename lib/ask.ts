@@ -54,7 +54,7 @@ const WHEN_TO_PASS = `Answer "pass" when the message is any of these:
 - a reply to what the assistant just said or asked, or feedback on its last answer
 - already detailed: it states the behaviour, the constraints and what finished looks like
 - about using a product rather than making one, such as playing a game or reading its statistics
-Answer "refine" when it asks to make, plan, add, change or improve something that a domain listed here covers, and an expert in it would have needed to say more. That can be software, or anything else a domain describes. Short and vague is the usual case. Spelling mistakes do not matter. Words like run, save, open or load ask for a feature when they say what the product or its users should do ("save progress", "doors open"), not what the assistant should do now.`
+Answer "refine" when it asks to make, plan, add, change or improve something that a domain listed here covers, and an expert in it would have needed to say more. That can be software, or anything else a domain describes. Short and vague is the usual case. Spelling mistakes do not matter. Words like run, save, open or load ask for a feature when they say what the product or its users should do ("save progress", "doors open"), not what the assistant should do now. Trying an idea, rule or method on data to see if it works is a study to design, so answer "refine"; running tests that already exist is "pass".`
 
 export function sortSystem(packs: Pack[]): string {
   const domains = packs.map(pack => {
