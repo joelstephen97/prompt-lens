@@ -1,0 +1,51 @@
+title: Engineering
+topics:
+  - topic: game-setup
+    you_might_say: [make a game, new game, start a game, game idea, prototype, vertical slice]
+    experts_say: [core loop, vertical slice, greybox prototype, design pillars, scope]
+    must_cover: [core loop in one line, one playable mechanic first, win and lose states, controls, what the first playable proves]
+    often_forgotten: [cutting scope, a restart button, testing the fun before the art]
+    decisions: [engine, dimension, view, genre, platform, players]
+    related: [core-loop, game-loop]
+  - topic: game-loop
+    you_might_say: [game loop, update, physics weird, speed changes on other computers]
+    experts_say: [fixed timestep with interpolation, delta time, deterministic update order]
+    must_cover: [fixed simulation step, interpolated rendering, a cap on catch-up steps, pause]
+    often_forgotten: [mixing frame-based and time-based code, long frames after a pause]
+    decisions: []
+    related: [collision, performance]
+  - topic: collision
+    you_might_say: [collision, walk through walls, hit detection, physics, falls through floor]
+    experts_say: [swept collision, collision layers, axis separation, broad and narrow phase]
+    must_cover: [shapes and layers, fast objects, sliding along walls, trigger or solid]
+    often_forgotten: [corners and seams, spawning inside something, slopes]
+    decisions: []
+    related: [game-loop, tilemap]
+  - topic: pooling
+    you_might_say: [lots of bullets, many enemies, slow with many things]
+    experts_say: [object pooling, spatial partitioning, batching, instancing]
+    must_cover: [pool sizes, full reset on reuse, neighbour lookup, draw calls]
+    often_forgotten: [stale state on reused objects, pools that grow forever]
+    decisions: []
+    related: [performance, waves]
+  - topic: performance
+    you_might_say: [lag, slow, fps, stutter, optimise, runs badly]
+    experts_say: [frame budget, profiling, CPU or GPU bound, garbage collection, level of detail]
+    must_cover: [target frame rate and device, measuring before changing, the biggest cost first, a repeatable test scene]
+    often_forgotten: [worst frames rather than the average, memory growth over time]
+    decisions: []
+    related: [pooling, particles]
+  - topic: architecture
+    you_might_say: [clean up code, structure, organise, add more types easily, refactor]
+    experts_say: [entity-component design, data-driven definitions, event bus, separation of simulation and view]
+    must_cover: [content defined in data, clear ownership of state, simulation testable without drawing]
+    often_forgotten: [designing for content that may never exist, live tuning]
+    decisions: []
+    related: [game-loop, saving]
+  - topic: saving
+    you_might_say: [save, load, save progress, continue]
+    experts_say: [versioned save data, migration, autosave, atomic write]
+    must_cover: [exactly what is saved, when, version number and migration, damaged or missing saves]
+    often_forgotten: [closing during a save, several slots, saving references instead of ids]
+    decisions: [save-model]
+    related: [checkpoints, inventory]

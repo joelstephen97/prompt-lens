@@ -1,0 +1,14 @@
+{
+  "name": "prompt-lens",
+  "displayName": "Prompt Lens",
+  "version": "0.4.0",
+  "description": "Turns a short, rough request into the brief an expert would write. Knows game development, web games, software, web apps and quant trading. Anyone can add another domain as a folder.",
+  "author": {
+    "name": "joelstephen97"
+  },
+  "license": "LicenseRef-PolyForm-Internal-Use-1.0.0",
+  "types": "./types/index.d.ts",
+  "homepage": "https://github.com/joelstephen97/prompt-lens",
+  "repository": "https://github.com/joelstephen97/prompt-lens",
+  "keywords": ["prompt", "expert-knowledge", "domain-knowledge", "prompt-engineering", "game-development", "web-development", "quant-trading"]
+}

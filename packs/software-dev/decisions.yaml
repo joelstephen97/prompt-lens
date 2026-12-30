@@ -1,0 +1,79 @@
+- id: stack
+  header: Stack
+  scope: project
+  ask: What should it be built with?
+  when: starting a new project with no language or framework given
+  options:
+    - TypeScript | Use TypeScript throughout, with strict settings.
+    - Python | Use Python with type hints.
+    - Go | Use Go with the standard library first.
+- id: app-users
+  header: Users
+  scope: project
+  ask: Who will use it?
+  when: sign-in, scale or polish depends on it
+  options:
+    - Just me | Keep it simple, with one user and no accounts.
+    - A small team | Add accounts and basic roles for a known group.
+    - The public | Plan for sign-up, abuse limits, privacy and growth.
+- id: hosting
+  header: Runs on
+  scope: project
+  ask: Where will it run?
+  when: the design depends on where it runs
+  options:
+    - Hosted service | Deploy to a managed platform with automatic builds.
+    - My own computer | Run locally, with one command to start it.
+    - My own server | Package it to run on a server you manage.
+- id: refactor-scope
+  header: Clean-up
+  ask: How far should the clean-up go?
+  when: a refactor is asked for without limits
+  options:
+    - Worst part only | Change only the most tangled module and leave its public interface as it is.
+    - Whole module structure | Redraw module boundaries in small steps, each leaving everything working.
+- id: delete-behaviour
+  header: Deleting
+  ask: What should happen when something is deleted?
+  when: records can be deleted and the behaviour is not given
+  options:
+    - Hide it, recoverable | Mark it deleted, hide it everywhere, and remove it for good after 30 days.
+    - Remove it for good | Delete it and its dependent records in one transaction, after a confirmation.
+- id: sync-timing
+  header: Sync
+  ask: How fresh must the data be?
+  when: two systems are being connected
+  options:
+    - Within seconds | React to webhooks, with a regular check for anything missed.
+    - Every hour or so | Poll on a schedule and fetch only what changed.
+    - Only when I ask | Sync on demand and show the last sync time.
+- id: import-errors
+  header: Bad rows
+  ask: What should happen to bad rows in an import?
+  when: file import is being added
+  options:
+    - Skip and report them | Import the good rows and return a file of rejected rows with reasons.
+    - Stop everything | Import nothing unless every row is valid.
+- id: job-failure
+  header: If it fails
+  ask: What should happen when a scheduled job fails?
+  when: a scheduled or background job is being added
+  options:
+    - Retry, then tell me | Retry three times with growing waits, then send one alert.
+    - Wait for the next run | Record the failure and continue at the next scheduled time.
+- id: login-method
+  header: Sign-in
+  ask: How should people sign in?
+  when: sign-in is being added and the method is not given
+  options:
+    - Email link or code | Send a one-time link or code, with no passwords to store.
+    - Google or similar | Use OAuth with one provider, linking accounts by verified email.
+    - Email and password | Hash passwords with Argon2id, and add reset and breach checks.
+    - Password plus Google | Offer both and link them to one account by verified email.
+- id: account-access
+  header: Who can join
+  ask: Who can create an account?
+  when: sign-up is being added
+  options:
+    - Anyone | Open sign-up with email verification and rate limits.
+    - Invited people only | Create accounts through single-use invitations that expire.

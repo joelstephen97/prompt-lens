@@ -1,0 +1,9 @@
+name: Game development
+description: Designing or building a video game, including mechanics, levels, enemies, game feel, art, audio and multiplayer.
+expert: a senior gameplay programmer and game designer who has shipped several games
+existing: code
+aliases: [game, games, game dev, gamedev, game design]
+signals: [a character that runs or jumps or fights, player character, enemy, boss, level design, jump, spawn, tower defence, sprite, health bar, game loop, power-up, NPC, inventory, Unity, Godot, Unreal, Dota custom game]
+misleading:
+  - '"level", "game", "player" or "character" when the person is playing a game, reading statistics, or writing a voice-over'
+  - questions about how to win, install or launch an existing game

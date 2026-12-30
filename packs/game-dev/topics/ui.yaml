@@ -1,0 +1,37 @@
+title: UI and onboarding
+topics:
+  - topic: hud
+    you_might_say: [hud, ui, show score, timer, on screen, minimap]
+    experts_say: [information hierarchy, safe area, diegetic UI, readability at a glance]
+    must_cover: [what the player needs each second, placement and size, update on change, safe margins]
+    often_forgotten: [covering the action, small screens, contrast against any background]
+    decisions: []
+    related: [health-bar, menus]
+  - topic: health-bar
+    you_might_say: [health bar, hp bar, hearts, show health]
+    experts_say: [delayed damage trail, world-space or screen-space bar, low-health warning]
+    must_cover: [current and lost health shown apart, change animation, low-health cue, above enemies or on the HUD]
+    often_forgotten: [not relying on colour alone, hiding full bars, many bars overlapping]
+    decisions: [health-display]
+    related: [hud, damage]
+  - topic: menus
+    you_might_say: [menu, main menu, pause, settings, options, start screen]
+    experts_say: [screen stack, focus navigation, input remapping, pause state]
+    must_cover: [screens and the way back from each, keyboard, gamepad and pointer navigation, what pausing stops, saved settings]
+    often_forgotten: [focus lost after closing a dialog, audio while paused, quitting without saving]
+    decisions: []
+    related: [hud, accessibility]
+  - topic: tutorial
+    you_might_say: [tutorial, teach, explain controls, new players confused, onboarding, instructions]
+    experts_say: [teach by doing, contextual prompts, first-session flow, scaffolded difficulty]
+    must_cover: [one mechanic at a time in a safe place, prompts shown on need, proof the player did it, skip]
+    often_forgotten: [text nobody reads, returning players, prompts matching the input device]
+    decisions: []
+    related: [level-design, difficulty]
+  - topic: accessibility
+    you_might_say: [accessible, colour blind, easier controls, subtitles]
+    experts_say: [remappable controls, colour-safe palettes, hold or toggle options, reduced motion]
+    must_cover: [remapping, text size, no meaning by colour alone, reduced shake and flashes]
+    often_forgotten: [quick-time events, one-handed play]
+    decisions: []
+    related: [menus, camera-shake]

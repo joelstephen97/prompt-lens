@@ -1,0 +1,10 @@
+# One file per area. The file name is the area's id.
+title: Light
+topics:
+  - topic: portrait-light
+    you_might_say: [make the face look good, nice lighting]
+    experts_say: [key and fill ratio, catchlight, softbox size, feathering]
+    must_cover: [light position and size, ratio between key and fill, distance to background]
+    often_forgotten: [glasses reflections, matching colour temperature]
+    decisions: [mood]
+    related: []

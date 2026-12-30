@@ -1,0 +1,8 @@
+name: Web apps
+description: Websites and web applications, including pages, forms, dashboards and front-end behaviour in the browser.
+expert: a senior full-stack web engineer with strong product design and accessibility skills
+aliases: [web app, website, web, frontend, front end, web development]
+signals: [website, web page, landing page, React, Next.js, dashboard, form, button, navbar, responsive, CSS, dark mode, SEO]
+misleading:
+  - a browser game
+  - a browser extension

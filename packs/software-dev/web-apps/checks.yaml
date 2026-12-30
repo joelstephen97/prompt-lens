@@ -1,0 +1,5 @@
+web-interface:
+  - every action works with the keyboard alone, with visible focus
+  - no sideways scroll or cut-off text at 320 px wide
+  - loading, empty and error states were each seen, not assumed
+  - layout shift stays under 0.1 and the main content appears within 2.5 s on a phone connection

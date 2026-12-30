@@ -1,0 +1,25 @@
+name: Something went wrong
+description: A bad brief, an error, or Prompt Lens spoke when it should stay quiet.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: line
+    attributes:
+      label: What did you type?
+      description: Leave out names, keys and private details. This page is public.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you want?
+      description: In Claude Code, `/lens last` shows the brief and `/lens` shows what happened to your line.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Which agent, version and system?
+      placeholder: Claude Code 2.1.358 on Windows 11
+    validations:
+      required: true

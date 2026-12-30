@@ -1,0 +1,23 @@
+title: Risk and position size
+topics:
+  - topic: sizing
+    you_might_say: [how much to buy, position size, bet size, all in, leverage, money management]
+    experts_say: [fixed fractional sizing, volatility targeting, fractional Kelly, average true range, contract multiplier]
+    must_cover: [size from risk per trade or volatility and never from the hoped-for profit, a cap per position, rounding down to a lot size the market accepts, skip the trade when the size rounds to zero]
+    often_forgotten: [full Kelly is too large when the edge is only an estimate, volatility measured only from past bars]
+    decisions: [sizing-method]
+    related: [risk-limits, entry-exit]
+  - topic: risk-limits
+    you_might_say: [do not lose everything, max loss, stop trading if, safety, protect my account]
+    experts_say: [gross and net exposure, drawdown limit, daily loss limit, concentration, correlation in a crash]
+    must_cover: [limits on position, total exposure and daily loss, what the system does when each is hit, limits checked before the order is sent]
+    often_forgotten: [positions that look different can fall together, open orders count towards the limit]
+    decisions: [limit-action]
+    related: [sizing, going-live]
+  - topic: portfolio
+    you_might_say: [mix of assets, rebalance, diversify, allocation, combine strategies]
+    experts_say: [risk parity, covariance shrinkage, rebalance band, turnover penalty, constraints]
+    must_cover: [weights rule and constraints, how often to rebalance, the cost of each rebalance, an equal weight portfolio as the baseline]
+    often_forgotten: [optimised weights follow noise in the expected returns, small drifts are not worth the trade]
+    decisions: [rebalance]
+    related: [sizing, metrics, costs]

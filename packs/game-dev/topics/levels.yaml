@@ -1,0 +1,51 @@
+title: Levels and world
+topics:
+  - topic: level-design
+    you_might_say: [level, map, stage, make a level, world]
+    experts_say: [greybox, critical path, landmarks, sight lines, teach-test-twist]
+    must_cover: [the goal of the level, one idea it teaches, start, critical path and exit, pacing of tension and rest, metrics such as jump height and distance]
+    often_forgotten: [ways to get stuck, signposting, optional rewards off the path]
+    decisions: [level-build]
+    related: [checkpoints, difficulty, tilemap]
+  - topic: tilemap
+    you_might_say: [tiles, tilemap, grid, terrain, ground]
+    experts_say: [tile size, autotiling, collision layer, layered tilemaps]
+    must_cover: [tile size and grid, layers, collision data, authoring format]
+    often_forgotten: [seams between tiles, one-way platforms, merging collision shapes]
+    decisions: []
+    related: [level-design, collision]
+  - topic: procedural
+    you_might_say: [random levels, generate, procedural, infinite, roguelike]
+    experts_say: [seeded generation, constraints, room templates, wave function collapse, validation pass]
+    must_cover: [a seed that reproduces the result, hard rules that keep it winnable, a validation step, difficulty over distance]
+    often_forgotten: [repetition players notice, generation time, sharing seeds]
+    decisions: [procgen-method]
+    related: [level-design, difficulty]
+  - topic: checkpoints
+    you_might_say: [checkpoint, respawn, restart, save point, try again]
+    experts_say: [checkpoint, respawn state, retry time]
+    must_cover: [what is restored and what is kept, spacing, time from death to control under about 2 seconds, safe spawn position]
+    often_forgotten: [enemies near the spawn, saving in a losing state]
+    decisions: [death-penalty]
+    related: [damage, saving]
+  - topic: interaction
+    you_might_say: [open door, pick up, interact, chest, button, talk to, npc]
+    experts_say: [interactable interface, interaction range, prompt, focus selection]
+    must_cover: [how the target is chosen, prompt, range and facing, states and one-time use]
+    often_forgotten: [two targets in range, interrupted actions, prompt matching the input device]
+    decisions: []
+    related: [inventory, hud, dialogue]
+  - topic: puzzles
+    you_might_say: [puzzle, riddle, switches, block pushing]
+    experts_say: [teach-test-twist, solution space, reset state, hint system]
+    must_cover: [the rule being taught, valid solutions, reset, feedback on progress]
+    often_forgotten: [unwinnable states, accidental solutions, hints]
+    decisions: []
+    related: [level-design, tutorial]
+  - topic: dialogue
+    you_might_say: [story, dialogue, quest, talk, cutscene]
+    experts_say: [dialogue graph, conditions and flags, quest state machine, localisation keys]
+    must_cover: [data format separate from code, branching conditions, skip and speed controls, quest states and tracking]
+    often_forgotten: [quests done out of order, long text in other languages, replaying lines]
+    decisions: []
+    related: [interaction, saving]

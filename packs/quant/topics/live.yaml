@@ -1,0 +1,23 @@
+title: Live trading
+topics:
+  - topic: fills
+    you_might_say: [place the order, buy automatically, limit order, market order, not filled]
+    experts_say: [order type, partial fill, order state machine, time in force, queue position]
+    must_cover: [order type and time in force, partial fills and rejections, what happens to an order that is not filled, price and size rounded to what the exchange accepts]
+    often_forgotten: [a backtest that fills a limit order whenever the price touches it is too kind]
+    decisions: [order-type]
+    related: [costs, broker-connection]
+  - topic: broker-connection
+    you_might_say: [connect to my broker, trading bot, exchange api, binance, alpaca, interactive brokers, automate it]
+    experts_say: [client order id, idempotent order submission, reconciliation, rate limits, sandbox account]
+    must_cover: [paper account by default with live trading behind an explicit setting, a unique id per order so that a retry never buys twice, positions read from the broker at start and compared often, keys outside the code with no permission to withdraw]
+    often_forgotten: [after a timeout the order may still exist so ask the broker before sending again, reconnecting and missed updates]
+    decisions: [live-stage]
+    related: [fills, going-live]
+  - topic: going-live
+    you_might_say: [run it live, real money, leave it running, deploy my bot, turn it on]
+    experts_say: [kill switch, stale data check, paper trading, implementation shortfall, monitoring]
+    must_cover: [a stop control outside the strategy that cancels orders and blocks new ones, no trading on old or missing prices, a log of every decision and order, an alert a person will see, a restart that does not repeat trades]
+    often_forgotten: [compare live fills with what the backtest assumed, a person must turn it on again after a safety stop, clock and time zone errors]
+    decisions: [live-stage, limit-action]
+    related: [risk-limits, broker-connection]

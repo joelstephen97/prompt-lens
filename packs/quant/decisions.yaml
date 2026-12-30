@@ -1,0 +1,100 @@
+- id: market
+  header: Market
+  scope: project
+  ask: What do you trade?
+  when: costs, hours or data depend on it
+  options:
+    - Stocks and ETFs | Use exchange hours, corporate actions and whole or fractional shares as the broker allows.
+    - Crypto | Trade all day every day, and include exchange fees and funding.
+    - Futures | Include contract size, margin and a rule for rolling to the next contract.
+    - Currencies | Include the spread, overnight financing and the weekend gap.
+- id: bar-size
+  header: Bar size
+  scope: project
+  ask: How often should it look at prices?
+  when: a strategy or test needs a time scale and none is given
+  options:
+    - Once a day | Use daily bars. Decide after the close and trade at the next open.
+    - Every hour | Use hourly bars and trade at the next bar's open.
+    - Every minute | Use one-minute bars, with stricter costs and data checks.
+- id: universe-choice
+  header: What to test
+  ask: Which symbols should it cover?
+  when: the request does not name symbols
+  options:
+    - A few I name | Read a short list from a settings file, and say that a hand-picked list flatters the result.
+    - An index as it was | Use the members of the index on each past date, including ones that later left.
+    - The most traded | Rank by past trading volume on each date and take the top group.
+- id: direction
+  header: Direction
+  ask: Can it bet on prices falling?
+  when: a strategy is defined and short selling is not mentioned
+  options:
+    - Only buy | Hold a long position or cash. Never sell short.
+    - Buy and sell short | Allow short positions, with borrow or funding costs included.
+- id: exit-style
+  header: Exit
+  ask: When should it get out of a trade?
+  when: an entry is described and no exit is given
+  options:
+    - Opposite signal | Exit when the entry condition reverses, at the next bar.
+    - Stop and target | Exit at a volatility-based stop or target. If both fall in one bar, count the stop.
+    - After a set time | Exit after a fixed number of bars, set in one place.
+- id: model-goal
+  header: Predict
+  ask: What should the model predict?
+  when: a prediction model is requested and the target is not given
+  options:
+    - Up or down after costs | Classify whether the next period's return beats the trading cost.
+    - Size of the move | Predict the return over the holding period, and trade only above a threshold.
+- id: costs-level
+  header: Costs
+  scope: project
+  ask: What trading costs should it assume?
+  when: a backtest is being built and no costs are given
+  options:
+    - Careful estimate | Use the venue's published fee plus half the spread and slippage, then show results at double that cost.
+    - My own numbers | Read fee, spread and slippage from one settings file, and stop if they are missing.
+- id: holdout
+  header: Final test
+  ask: How should the final check be done?
+  when: settings are being tuned or several variants compared
+  options:
+    - Keep the last 30% aside | Tune on the first 70% of dates only. Run the last 30% once, at the end.
+    - Walk forward | Tune on a rolling past window and test on the next one, then join the test periods.
+- id: sizing-method
+  header: Size
+  ask: How should it decide how much to buy?
+  when: orders or a backtest need a size and none is given
+  options:
+    - Equal risk per trade | Risk a fixed 0.5% of the account per trade, measured to the stop or by volatility.
+    - Equal money per trade | Put the same share of the account into each position, with a cap on the total.
+    - Steady volatility | Scale the size so that the whole account aims for a set yearly volatility.
+- id: limit-action
+  header: At the limit
+  ask: What should happen when the loss limit is hit?
+  when: live trading or loss limits are being added
+  options:
+    - Stop new trades, tell me | Block new orders, keep exits working and send an alert. A person must turn it on again.
+    - Close everything, tell me | Cancel open orders, close positions and send an alert. A person must turn it on again.
+- id: rebalance
+  header: Rebalance
+  ask: How often should it rebalance?
+  when: a portfolio is held and no schedule is given
+  options:
+    - Monthly, if it drifted | Check monthly and trade only what is more than 5 points from its target.
+    - Weekly | Rebalance every week, with the cost reported.
+- id: order-type
+  header: Orders
+  ask: How should it place orders?
+  when: orders are being sent and the type is not given
+  options:
+    - Limit near the price | Send a limit order near the best price. Cancel and review it if it is not filled in time.
+    - Market | Send market orders for liquid symbols only, with a cap on size against volume.
+- id: live-stage
+  header: Real money
+  ask: Should it trade with real money now?
+  when: a broker or exchange is being connected
+  options:
+    - Paper account only | Use the test account. Leave no path to live orders in this version.
+    - Real, very small | Allow live orders behind an explicit setting, with a small fixed cap per order and per day.

@@ -1,0 +1,37 @@
+title: Backtesting
+topics:
+  - topic: backtest
+    you_might_say: [backtest my strategy, test my strategy, would this have made money, simulate, try it on old data]
+    experts_say: [event-driven or vectorised backtest, next-bar execution, mark to market, benchmark, exposure]
+    must_cover: [a signal from one bar trades at the next bar at the earliest, costs on every trade, cash and position accounting that adds up, a buy and hold benchmark over the same dates, a trade list that can be checked by hand]
+    often_forgotten: [cash earns interest and margin costs it, results that rest on a few trades]
+    decisions: [bar-size, costs-level, direction]
+    related: [look-ahead, costs, testing-honestly, metrics]
+  - topic: look-ahead
+    you_might_say: [backtest too good to be true, works in the test but not live, loses money for real, cheating]
+    experts_say: [look-ahead bias, point-in-time data, signal shift, publication lag, data leakage]
+    must_cover: [use only what was known at the moment of each decision, date fundamentals by when they were published, no full-history mean or scaling]
+    often_forgotten: [restated company figures, a test that cuts off future data and checks that past signals do not change]
+    decisions: []
+    related: [backtest, universe, prediction-model]
+  - topic: costs
+    you_might_say: [fees, commission, spread, slippage, trading costs]
+    experts_say: [half spread, slippage, market impact, borrow fee, funding rate, turnover]
+    must_cover: [fees and half the spread on every side, slippage that grows with order size against volume, the cost at which the profit reaches zero]
+    often_forgotten: [funding on perpetual futures, borrow fees on shorts, wider spreads at the open and in a crash]
+    decisions: [costs-level]
+    related: [backtest, fills]
+  - topic: testing-honestly
+    you_might_say: [optimise my strategy, best settings, tune parameters, find what works, improve the results]
+    experts_say: [out-of-sample test, walk-forward analysis, multiple testing, deflated Sharpe ratio, parameter plateau]
+    must_cover: [a final period kept aside and used once, a count of every variant tried, walk-forward results, nearby settings must also work]
+    often_forgotten: [looking at the final period and then changing the rules uses it up, the best of many random strategies also looks good]
+    decisions: [holdout]
+    related: [backtest, metrics, prediction-model]
+  - topic: metrics
+    you_might_say: [results, report, performance, sharpe, win rate, how good is it, chart the profit]
+    experts_say: [Sharpe ratio, maximum drawdown, time under water, turnover, profit factor, tail loss]
+    must_cover: [return after costs with volatility and maximum drawdown together, number of trades, results per year, comparison with the benchmark, the annualising factor stated]
+    often_forgotten: [252 trading days a year for stocks and 365 for crypto, a high win rate can hide rare large losses, the Sharpe ratio of a short test is very uncertain]
+    decisions: []
+    related: [backtest, testing-honestly]
