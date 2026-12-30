@@ -1,7 +1,8 @@
 name: ci
 
-# Every push and pull request, and every Monday against the newest release of each
-# agent. A new version in plugin.json that passes on main is released at the end.
+# Every push and pull request runs against the agent versions below, so a new release
+# of one of them can't block a change here. Mondays and manual runs use the newest.
+# A new version in plugin.json that passes on main is released at the end.
 on:
   push:
     branches: [main]
@@ -12,6 +13,14 @@ on:
 
 permissions:
   contents: read
+
+env:
+  NEWEST: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+  CLAUDE_CODE: 2.1.358
+  CODEX: 0.180.0
+  SKILLS: 1.13.1
+  GEMINI: 0.74.1
+  OPENCODE: 1.19.6
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -58,7 +67,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: '22' }
-      - run: npm install --global --no-audit --no-fund @anthropic-ai/claude-code
+      - run: npm install --global --no-audit --no-fund "@anthropic-ai/claude-code@${{ env.NEWEST == 'true' && 'latest' || env.CLAUDE_CODE }}"
       - run: claude --version
       - run: claude plugin validate .
       - name: Run the mod's tests in the real engine
@@ -85,7 +94,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: '22' }
-      - run: npm install --global --no-audit --no-fund @openai/codex
+      - run: npm install --global --no-audit --no-fund "@openai/codex@${{ env.NEWEST == 'true' && 'latest' || env.CODEX }}"
       - run: codex --version
       - name: Install the plugin, type a line, read what the model would get
         run: node tools/codex.ts
@@ -100,7 +109,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: '22' }
-      - run: npm install --global --no-audit --no-fund skills @google/gemini-cli opencode-ai
+      - run: npm install --global --no-audit --no-fund "skills@${{ env.NEWEST == 'true' && 'latest' || env.SKILLS }}" "@google/gemini-cli@${{ env.NEWEST == 'true' && 'latest' || env.GEMINI }}" "opencode-ai@${{ env.NEWEST == 'true' && 'latest' || env.OPENCODE }}"
       - name: Install it in an empty project for every agent
         run: |
           mkdir "$RUNNER_TEMP/project" && cd "$RUNNER_TEMP/project" && git init --quiet

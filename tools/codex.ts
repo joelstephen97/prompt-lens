@@ -27,9 +27,10 @@ const model = createServer((request, response) => {
 await new Promise<void>(done => model.listen(0, '127.0.0.1', done))
 
 /** Through a shell, because npm installs `codex` as a .cmd file on Windows. */
-function codex(args: string): Promise<string> {
+function codex(args: string, input = ''): Promise<string> {
   return new Promise(done => {
-    const child = spawn(`codex ${args}`, { cwd: work, env, shell: true, stdio: ['ignore', 'pipe', 'pipe'] })
+    const child = spawn(`codex ${args}`, { cwd: work, env, shell: true, stdio: 'pipe' })
+    child.stdin.end(input)
     let out = ''
     const timer = setTimeout(() => child.kill(), 40000)
     child.stdout.on('data', part => { out += part })
@@ -38,6 +39,8 @@ function codex(args: string): Promise<string> {
   })
 }
 
+// Codex puts the plugin's name in front of the skill's name.
+const NAMED = '$prompt-lens:prompt-lens add a health bar'
 const problems: string[] = []
 try {
   await codex(`plugin marketplace add "${ROOT}"`)
@@ -48,7 +51,7 @@ try {
   const { port } = model.address() as AddressInfo
   await appendFile(join(home, 'config.toml'), `\n[model_providers.stand-in]\nname = "stand-in"\nbase_url = "http://127.0.0.1:${port}/v1"\nenv_key = "STAND_IN_KEY"\nwire_api = "responses"\nrequest_max_retries = 0\nstream_max_retries = 0\nsupports_websockets = false\n`)
   // The trust question is skipped for this throwaway profile only: the one hook in it is ours.
-  const run = (line: string) => codex(`exec --dangerously-bypass-hook-trust --skip-git-repo-check -c model_provider=stand-in -m stand-in "${line}"`)
+  const run = (line: string) => codex(`exec --dangerously-bypass-hook-trust --skip-git-repo-check -c model_provider=stand-in -m stand-in -`, line)
 
   const out = await run('character should be able to run')
   if (!seen.includes('character should be able to run')) problems.push(`Codex never reached the stand-in model:\n${out.slice(0, 1500)}`)
@@ -58,9 +61,12 @@ try {
   await run('yes')
   if (!seen) problems.push('the second run never reached the stand-in model')
   if (seen.includes('Prompt Lens: if this message is a short')) problems.push('the Enter hook added a note to a reply')
+  seen = ''
+  await run(NAMED)
+  if (!seen.includes('Decide if the request needs a brief')) problems.push(`"${NAMED}" did not load the skill`)
 } finally {
   model.close()
   await rm(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
 }
-console.log(problems.length ? problems.join('\n') : 'Codex: the plugin installs, the skill is listed, a rough line gets the note, a reply does not.')
+console.log(problems.length ? problems.join('\n') : 'Codex: the plugin installs, the skill is listed, a rough line gets the note, a reply does not, and asking for the skill by name loads it.')
 process.exit(problems.length ? 1 : 0)

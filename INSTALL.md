@@ -41,7 +41,7 @@ Codex does not run a new hook until you trust it:
 2. Read the Prompt Lens hook, then trust it.
 3. Start a new session.
 
-If you don't trust the hook, you can still type `$prompt-lens` before a line.
+If you don't trust the hook, you can still type `$prompt-lens:prompt-lens` before a line.
 
 - **Remove:** `codex plugin remove prompt-lens@prompt-lens`
 
@@ -70,4 +70,4 @@ If your app takes a skill as a file, download `prompt-lens-skill.zip` from [the 
 
 ## What we test
 
-Before each release, we install Prompt Lens in the newest Claude Code and Codex on Windows, macOS and Linux. We also check that Gemini CLI and OpenCode find the skill. We don't test the other agents. If one of them fails, [tell us](https://github.com/joelstephen97/prompt-lens/issues/new?template=bug.yml).
+Before each release, we install Prompt Lens in Claude Code and Codex on Windows, macOS and Linux. We also check that Gemini CLI and OpenCode find the skill. Every Monday, we do the same with the newest version of each one. We don't test the other agents. If one of them fails, [tell us](https://github.com/joelstephen97/prompt-lens/issues/new?template=bug.yml).
