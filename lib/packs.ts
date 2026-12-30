@@ -234,7 +234,7 @@ export function renderPack(pack: Pack): string {
       if (topic.decisions.length) out.push(`decisions: ${topic.decisions.join(', ')}`)
       if (topic.related.length) out.push(`related: ${topic.related.join(', ')}`)
     }
-    if (pack.checks[area.id]?.length) out.push(`done when: ${pack.checks[area.id].join('; ')}`)
+    if (pack.checks[area.id]?.length) out.push(`done when: ${pack.checks[area.id]!.join('; ')}`)
     out.push('')
   }
   out.push('## Decision bank (recommended option first)')

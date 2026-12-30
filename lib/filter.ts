@@ -44,7 +44,7 @@ const WINPATH = /\b[A-Za-z]:[\\/][^\s"'`<>|*?]+/g
 export function maskKeys(text: string): string {
   const kept: string[] = []
   const hidden = text.replace(new RegExp(`${URL.source}|${WINPATH.source}`, 'g'), hit => `\u0000${kept.push(hit) - 1}\u0000`).replace(KEYLIKE, '[key]')
-  return hidden.replace(/\u0000(\d+)\u0000/g, (_, i) => kept[Number(i)])
+  return hidden.replace(/\u0000(\d+)\u0000/g, (_, i) => kept[Number(i)]!)
 }
 
 /** No hyphens here: "60-frames-per-second" in a brief is not a key. */
