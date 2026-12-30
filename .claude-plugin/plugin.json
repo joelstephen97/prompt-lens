@@ -1,7 +1,7 @@
 {
   "name": "prompt-lens",
   "displayName": "Prompt Lens",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Turns a short, rough request into the brief an expert would write. Knows game development, web games, software and web apps. Anyone can add another domain as a folder.",
   "author": {
     "name": "joelstephen97"

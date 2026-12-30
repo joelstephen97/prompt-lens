@@ -1,36 +1,27 @@
+<div align="center">
+
+![Prompt Lens. Say what you want in plain words. Claude gets the brief an expert would write.](assets/banner.png)
+
 # Prompt Lens
 
-![Prompt Lens: a rough line goes into a lens and comes out as a clear brief](assets/banner.png)
+**Say what you want in plain words. Claude gets the brief an expert would write.**
 
-**Say what you want in plain words. Prompt Lens asks for it the way an expert would.**
+[![Version](https://img.shields.io/github/v/release/joelstephen97/prompt-lens?style=flat-square&label=version&labelColor=1A1F28&color=FFB224)](https://github.com/joelstephen97/prompt-lens/releases)
+[![Claude Code 2.1.287 or newer](https://img.shields.io/badge/Claude_Code-2.1.287+-FFB224?style=flat-square&labelColor=1A1F28)](#install)
+[![Agent skill](https://img.shields.io/badge/agent_skill-ready-FFB224?style=flat-square&labelColor=1A1F28)](#for-ai-agents)
+[![License: free to use](https://img.shields.io/badge/license-free_to_use-FFB224?style=flat-square&labelColor=1A1F28)](LICENSE.md)
 
-It is a free plugin for Claude Code. You type a rough line and press Enter. Prompt Lens adds what an expert would say, then Claude starts work.
+[Install](#install) · [How it works](#how-it-works) · [Examples](#examples) · [Add a domain](#add-your-domain) · [Results](#results) · [Commands](#commands)
 
-You type:
+</div>
 
-```
-character should be able to run
-```
+![A real Claude Code session. A rough line becomes a full brief after four questions.](assets/demo.gif)
 
-Claude gets [a full brief](examples/game-running.md). Here are three lines from it:
+Prompt Lens is a free plugin for Claude Code. Type a rough line and press Enter. It asks what only you can decide, then Claude starts from an expert's brief.
 
-```
-- Start run speed at 1.7x walk speed, stored beside the existing movement values so it can be tuned.
-- Keep collision solid at run speed: no passing through thin walls and no catching on ground seams.
-- Run limit: Stamina bar. Running drains stamina, which refills after a short delay; running stops at zero and needs about 20% to start again.
-```
-
-![A real session: a rough line becomes a full brief](assets/demo.gif)
-
-## The mission
-
-**Make rare skills easy to reach.**
-
-A beekeeper knows what to check before winter. A sound engineer knows why a voice sounds thin. Most of us never meet these people, so we don't know what to ask for.
-
-In Prompt Lens, one expert writes down their skill in one folder. We call that folder a domain. After that, anyone can ask like that expert.
-
-Prompt Lens has four domains today: games, web games, software and web apps. **[Add yours](https://github.com/joelstephen97/prompt-lens/issues/new?template=new-skill.yml).** You don't need to write code.
+| You type | Claude gets |
+|---|---|
+| `character should be able to run` | Start run speed at 1.7x walk speed.<br>Match the run cycle to ground speed, so the feet don't slide.<br>Allow no passing through thin walls.<br>Drain stamina, then refill it after a short delay.<br>Leave walking as it was. Add no dash or slide.<br>[Read the full brief](examples/game-running.md) |
 
 ## Install
 
@@ -47,6 +38,20 @@ You need Claude Code 2.1.287 or newer.
 
 To see what Claude received, type `/lens last`.
 
+## Why
+
+**Expert knowledge is hard to reach.** A quant knows why a backtest lies. A sound engineer knows why a voice sounds thin. If you don't know what they check, you can't ask for it.
+
+In Prompt Lens, one expert writes down what they know in one folder. We call that folder a domain. After that, anyone can ask like that expert.
+
+| Domain | It covers |
+|---|---|
+| Game development | 12 areas, such as movement, combat, enemies and levels |
+| Web game | All of the above, plus browsers, phones and touch |
+| Software development | Data, security, reliability and product decisions |
+| Web apps | All of the above, plus pages, forms and dashboards |
+| **Yours** | **[Share what you know](https://github.com/joelstephen97/prompt-lens/issues/new?template=new-skill.yml).** You don't need to write code. |
+
 ## How it works
 
 1. Prompt Lens reads your line. If it is a question, a reply or a bug report, your line goes through as you typed it.
@@ -56,7 +61,7 @@ To see what Claude received, type `/lens last`.
 
 To skip the questions, press Esc. Claude then gets your line as you typed it.
 
-## Real examples
+## Examples
 
 Prompt Lens wrote each brief. Nobody edited them.
 
@@ -70,15 +75,15 @@ Prompt Lens wrote each brief. Nobody edited them.
 
 The last one uses the photography template in this repo. It shows that a new domain needs no new code.
 
-## Add your skill
+## Add your domain
 
 **For everyone:** [fill in this form](https://github.com/joelstephen97/prompt-lens/issues/new?template=new-skill.yml). Tell us how beginners ask, and what you check that they forget.
 
 **For yourself, in Claude Code:**
 
-1. Type `/lens new beekeeping`. Claude writes a first draft.
+1. Type `/lens new quant`. Claude writes a first draft.
 2. Read the draft and correct it. You are the expert.
-3. Type `/lens approve beekeeping`.
+3. Type `/lens approve quant`.
 
 Your own domains stay in `~/.claude/prompt-lens/packs`. Updates don't change them.
 
@@ -101,7 +106,7 @@ Your own domains stay in `~/.claude/prompt-lens/packs`. Updates don't change the
 | `/lens approve <domain>` | Starts to use that draft. |
 | `raw: <your line>` | Sends one line as you typed it. |
 
-## Does it work?
+## Results
 
 It helps most when you care how the result behaves. For a small, obvious request, your own line can be better.
 
