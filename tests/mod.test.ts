@@ -12,14 +12,17 @@ const DRAFT = {
   decisions: [], facts: [], assumptions: [], out_of_scope: [], done_when: [], project: '',
 }
 
-function engine(on: any, { answer = 'Yes', surfaces = ['terminal'] as string[] } = {}) {
-  const seen = { models: [] as string[], asked: [] as string[], status: [] as (string | undefined)[] }
+function engine(on: any, { answer = 'Yes', surfaces = ['terminal'] as string[], isFilled = true } = {}) {
+  const clock = mock.clock(on)
+  const seen = { models: [] as string[], asked: [] as string[], status: [] as (string | undefined)[], filled: [] as string[], reads: 0, box: '', clock }
   mock.store(on)
   on('command.register', () => ({ value: { command: 'lens' } }))
   on('env.get', () => ({ value: undefined }))
   on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
   on('session.surfaces', () => ({ value: surfaces }))
-  on('session.messages', () => ({ value: [] }))
+  on('session.messages', () => { seen.reads += 1; return { value: [] } })
+  on('prompt.fill', (_: any, e: any) => { if (isFilled) { seen.filled.push(e.text); seen.box = e.text } return { isFilled } })
+  on('prompt.read', () => ({ value: { text: seen.box, cursor: 0 } }))
   on('ui.status', (_: any, e: any) => { seen.status.push(e.text); return { value: undefined } })
   on('ui.toast', () => ({ value: undefined }))
   on('ui.log', () => ({ value: undefined }))
@@ -98,8 +101,65 @@ test('/lens off, status, domain, last and forget', async ($, on) => {
   await $.prompt.submit(typed('add a boss fight'))
   expect(seen.models).toEqual(['sonnet'])
   expect(await run('last')).toContain('You typed:\nadd a boss fight')
-  expect(await run('domain cooking')).toContain('No pack called "cooking"')
+  expect(await run('domain cooking')).toContain('No domain called "cooking"')
   await run('forget')
   expect(await run('')).toContain('not chosen yet')
   expect(await run('what')).toContain('/lens last')
+})
+
+const run = async ($: any, args: string) => ((await $.command.run({ command: 'lens', args, origin: { kind: 'composer' } })) as any).text as string
+
+test('review holds the brief in the box, and sending it costs nothing more', async ($, on) => {
+  const seen = engine(on)
+  expect(await run($, 'review on')).toContain('review is on')
+  const held: any = await $.prompt.submit(typed('add a boss fight'))
+  expect(held.drop).toContain('in the prompt box')
+  expect(seen.filled[0]).toContain('**Original request:** add a boss fight')
+  // Claude Code puts the held line back after the brief; it is taken out again.
+  seen.box = `${seen.filled[0]}\nadd a boss fight`
+  await seen.clock.advance(100)
+  expect(seen.box).toBe(seen.filled[0]!)
+  seen.box += ' and make him fast'
+  await seen.clock.advance(1000)
+  expect(seen.box).toContain('and make him fast')
+  const calls = seen.models.length
+  const sent: any = await $.prompt.submit(typed(seen.filled[0]!))
+  expect(sent.text).toBe(seen.filled[0])
+  expect(seen.models.length).toBe(calls)
+})
+
+test('review never loses a brief: no box, or files attached, sends it', async ($, on) => {
+  const seen = engine(on, { isFilled: false })
+  await run($, 'review on')
+  expect(((await $.prompt.submit(typed('add a boss fight'))) as any).text).toContain('Original request')
+  expect(seen.filled).toEqual([])
+})
+
+test('a line with files attached is never held for review', async ($, on) => {
+  const seen = engine(on)
+  await run($, 'review on')
+  const attachments = [{ id: 'a1', type: 'image' }]
+  expect(((await $.prompt.submit(typed('add a boss fight', 'composer', { attachments }))) as any).text).toContain('Original request')
+  expect(seen.filled).toEqual([])
+})
+
+test('history off reads no earlier messages, and questions off asks nothing', async ($, on) => {
+  const seen = engine(on)
+  await run($, 'history off')
+  await run($, 'questions off')
+  expect(((await $.prompt.submit(typed('add a boss fight'))) as any).text).toContain('Original request')
+  expect([seen.reads, seen.asked.length]).toEqual([0, 0])
+  expect(await run($, '')).toContain('questions off, review off, history off')
+})
+
+test('undo gives the line back, and status says what happened to it', async ($, on) => {
+  const seen = engine(on)
+  expect(await run($, 'undo')).toContain('no brief to undo')
+  await $.prompt.submit(typed('add a boss fight'))
+  expect(await run($, 'stats')).toContain('Tiny games: 1')
+  expect(await run($, '')).toContain('Last line: turned into a brief')
+  await run($, 'undo')
+  expect(seen.filled).toEqual(['raw: add a boss fight'])
+  expect(((await $.prompt.submit(typed('raw: add a boss fight'))) as any).text).toBe('add a boss fight')
+  expect(await run($, 'domains')).toContain('Tiny games (1 topic)')
 })

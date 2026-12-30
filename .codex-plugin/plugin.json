@@ -1,0 +1,23 @@
+{
+  "name": "prompt-lens",
+  "version": "0.4.0",
+  "description": "Turns a short, rough request into the brief an expert would write. Knows game development, web games, software, web apps and quant trading.",
+  "author": { "name": "joelstephen97" },
+  "homepage": "https://github.com/joelstephen97/prompt-lens",
+  "repository": "https://github.com/joelstephen97/prompt-lens",
+  "license": "LicenseRef-PolyForm-Internal-Use-1.0.0",
+  "keywords": ["prompt", "expert-knowledge", "domain-knowledge", "prompt-engineering"],
+  "skills": "./.agents/skills/",
+  "hooks": "./agents/codex-hooks.json",
+  "interface": {
+    "displayName": "Prompt Lens",
+    "shortDescription": "Rough line to expert brief",
+    "longDescription": "Type a rough line. Prompt Lens asks what only you can decide, then Codex works from the brief an expert would write.",
+    "developerName": "joelstephen97",
+    "category": "Productivity",
+    "capabilities": [],
+    "composerIcon": "./.claude-plugin/icon.png",
+    "logo": "./.claude-plugin/icon.png",
+    "defaultPrompt": ["character should be able to run", "add login to my api", "backtest my moving average strategy"]
+  }
+}

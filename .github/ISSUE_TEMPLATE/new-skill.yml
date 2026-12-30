@@ -11,7 +11,7 @@ body:
     id: field
     attributes:
       label: What is the skill?
-      placeholder: Quant trading
+      placeholder: Sound engineering
     validations:
       required: true
   - type: textarea
@@ -20,8 +20,8 @@ body:
       label: What do beginners ask for?
       description: Write three or more lines, in their words.
       placeholder: |
-        backtest my strategy
-        why does it lose money when I trade it for real
+        make my podcast sound better
+        my voice sounds thin
     validations:
       required: true
   - type: textarea
@@ -30,8 +30,8 @@ body:
       label: What do you check that beginners forget?
       description: This is the most useful part. Numbers help.
       placeholder: |
-        Use only data you had on that day.
-        Take trading costs off every trade.
+        Record 10 seconds of silence first, so you can remove the room noise.
+        Keep the loudest parts below -6 dB while you record.
     validations:
       required: true
   - type: textarea

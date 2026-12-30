@@ -7,6 +7,8 @@ export type Session = {
   facts: { [id: string]: string }
   settled: string[]
   last: { original: string; refined: string } | null
+  /** What happened to the line before this one. */
+  why?: string
 }
 
 declare module 'claude-code' {

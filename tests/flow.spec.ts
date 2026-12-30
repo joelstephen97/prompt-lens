@@ -199,3 +199,20 @@ test('a reply is read with or without a code fence', () => {
   assert.deepEqual(parseReply('```json\n{"a":1}\n```'), { a: 1 })
   assert.throws(() => parseReply('sorry'))
 })
+
+test('questions off: the recommended answers become assumptions, and nothing is remembered', async () => {
+  const { host, asked, saved } = fake([SORT, DRAFT], [], { isAsking: false })
+  const out = await refine(RUN, packs, NEW_SESSION, host)
+  assert.equal(asked.length, 0)
+  assert.match(out.text, /Assumed, correct if wrong\*\*\n- Run input: Hold a key\. Run while held\./)
+  assert.doesNotMatch(out.text, /Decided by me/)
+  assert.deepEqual([out.session.settled, saved], [[], {}])
+})
+
+test('a brief that comes back is not refined again', async () => {
+  const { host } = fake([SORT, DRAFT], ['Yes', 'Hold a key (recommended)'])
+  const brief = (await refine(RUN, packs, NEW_SESSION, host)).text
+  const again = fake([])
+  assert.equal((await refine(brief, packs, inGame, again.host)).text, brief)
+  assert.equal(again.calls.length, 0)
+})

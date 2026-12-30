@@ -5,6 +5,7 @@ const game = (text: string, recent?: string): SortCase => ({ text, want: ['game-
 const web = (text: string, recent?: string): SortCase => ({ text, want: ['game-dev/web', 'game-dev', 'ask'], recent })
 const onlyWeb = (text: string, recent?: string): SortCase => ({ text, want: ['game-dev/web'], recent })
 const soft = (text: string, recent?: string): SortCase => ({ text, want: ['software-dev', 'ask'], recent })
+const quant = (text: string, recent?: string): SortCase => ({ text, want: ['quant', 'ask'], recent })
 const site = (text: string, recent?: string): SortCase => ({ text, want: ['software-dev/web-apps', 'ask'], recent })
 
 const GAME = 'We are building a 2D platformer in Godot; the player can walk and jump.'
@@ -23,6 +24,9 @@ export const DOMAIN_CASES: SortCase[] = [
   soft('add login to my api'), soft('make a script that renames my files by date'), soft('build a bot that sends me a telegram message every morning'), soft('add export to csv to my python tool'),
   soft('store the users in a database'), soft('make a cli tool for my notes'), soft('connect it to stripe', 'We are writing a Node backend for subscriptions.'), soft('add retries', 'We are writing a Node backend that calls a weather API.'),
   soft('clean up this code its messy', 'We are working on a Python data importer.'), soft('add roles so only admins can delete', 'We are writing a Go API.'),
+  quant('backtest my moving average strategy'), quant('make a trading bot for binance'), quant('test if buying the dip works on the s&p 500'), quant('add a stop loss', 'We are writing a Python backtest for a momentum strategy.'),
+  quant('make it more profitable', 'We are writing a Python backtest for a momentum strategy.'), quant('build a pairs trading strategy'), quant('train a model to predict stock prices'), quant('add position sizing to my algo'),
+  game('add a trading post where players sell items', GAME), soft('make a script that emails me my bank balance'),
   site('make the landing page look better'), site('add dark mode', SITE), site('add a contact form', SITE), site('i want cool animations on my personal website'), site('make a dashboard for my sales data in react'),
   site('add a navbar that works on mobile', SITE), site('make it modern', SITE), site('add a pricing section', SITE), site('rebuild homepage so its less cluttered'), site('add search to the products page', SITE),
 ]
@@ -31,7 +35,7 @@ export const SILENT_CASES: { text: string; recent?: string }[] = [
   ...['how do i log out of my app', 'whats the best way to host this for free', 'why is my game lagging', 'what does this function do', 'is phaser better than three js', 'where is the config file',
     'which weapon is best in this game', 'how do i beat the last level', 'my win rate dropped this week analyse my matches', 'compare my stats with the top players',
     'tailor my cv for this job', 'write a cover letter for a product designer role', 'find me jobs in singapore', 'prepare me for my interview tomorrow', 'make my resume two pages',
-    'write a voice over script that sounds like a storybook character', 'plan a 5 day trip to japan', 'make me a workout plan with 3 days', 'should i buy this stock', 'which phone should i buy',
+    'write a voice over script that sounds like a storybook character', 'plan a 5 day trip to japan', 'make me a workout plan with 3 days', 'should i buy this stock', 'will bitcoin go up this month', 'which etf is best for me', 'why did my order get rejected', 'what is a good sharpe ratio', 'how is my portfolio doing', 'which phone should i buy',
     'summarise this article for me', 'translate this to french', 'make this email more polite', 'write a birthday message for my wife', 'find a cheap apartment near the beach',
     'run the tests', 'commit and push', 'deploy it to production', 'open the project folder', 'show me the last 5 commits', 'install the dependencies', 'check if the build passed',
     'i get error cannot read property x of undefined', 'the game shows failed to connect to server find out why', 'my pc is slow what can i turn off', 'the console wont open in the game',
@@ -73,6 +77,10 @@ export const DRAFT_CASES: DraftCase[] = [
   { domain: 'game-dev/web', text: 'character should be able to run', must: [/blur|focus/i, /touch|stick|input (type|device)/i, /state|transition/i], asks: /run|feel|limit/i },
   { domain: 'game-dev/web', text: 'make it work on phones', must: [/touch|pointer/i, /44|thumb|safe area|notch/i] },
   { domain: 'game-dev/web', text: 'add a leaderboard', must: [/server/i, /limit|valid|verif/i], asks: /leaderboard|score/i },
+  { domain: 'quant', text: 'backtest my moving average strategy', must: [/next (bar|open|day)|following bar/i, /slippage|spread|fee/i, /buy.and.hold|benchmark/i], asks: /./ },
+  { domain: 'quant', text: 'train a model to predict stock prices', must: [/return|direction/i, /time order|walk.forward|chronolog|purg|embargo/i, /baseline/i] },
+  { domain: 'quant', text: 'make a trading bot for my broker', must: [/paper|test account|sandbox/i, /twice|idempot|unique id|client order id/i, /stop control|kill|loss limit/i], asks: /real money|loss|order/i },
+  { domain: 'quant', text: 'find the best settings for my strategy', must: [/aside|out.of.sample|walk.forward|hold.?out/i, /every variant|count|number of (variants|trials|combinations)|how many/i] },
   { domain: 'software-dev', text: 'add login', must: [/session|cookie/i, /limit|attempt/i, /server/i], asks: /sign|account|join/i },
   { domain: 'software-dev', text: 'send me a report every morning', must: [/time ?zone/i, /twice|idempot|duplicate/i, /fail|retr/i] },
   { domain: 'software-dev/web-apps', text: 'add a contact form', must: [/label/i, /spam/i, /error/i] },

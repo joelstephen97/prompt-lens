@@ -1,0 +1,16 @@
+{
+  "description": "Prompt Lens: adds a note to short requests, so Codex reads the expert knowledge first.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/agents/on-enter.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

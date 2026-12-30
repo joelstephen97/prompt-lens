@@ -38,7 +38,7 @@ const TINY = {
 test('every shipped pack is complete', () => {
   assert.deepEqual(problems, [])
   assert.deepEqual(packs.flatMap(pack => checkPack(pack, packs)), [])
-  assert.deepEqual(packs.map(pack => pack.id).sort(), ['game-dev', 'game-dev/web', 'software-dev', 'software-dev/web-apps'])
+  assert.deepEqual(packs.map(pack => pack.id).sort(), ['game-dev', 'game-dev/web', 'quant', 'software-dev', 'software-dev/web-apps'])
 })
 
 test('a sub-pack adds to its parent', () => {
@@ -64,7 +64,7 @@ test('a new domain needs only a folder, and no code names a domain', async () =>
   assert.deepEqual(checkPack(one[0], one), [])
   for (const dir of ['lib', 'hooks']) {
     for (const file of readdirSync(`${ROOT}/${dir}`).filter(name => name.endsWith('.ts') && !name.endsWith('.test.ts'))) {
-      assert.doesNotMatch(readFileSync(`${ROOT}/${dir}/${file}`, 'utf8'), /game-dev|software-dev|web-apps/, file)
+      assert.doesNotMatch(readFileSync(`${ROOT}/${dir}/${file}`, 'utf8'), /game-dev|software-dev|web-apps|quant/, file)
     }
   }
 })
