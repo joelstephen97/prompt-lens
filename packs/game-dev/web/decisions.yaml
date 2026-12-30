@@ -1,0 +1,41 @@
+- id: engine
+  header: Library
+  scope: project
+  ask: Which library is the game built with?
+  when: nothing says which library and the answer changes the code
+  options:
+    - Phaser (2D) | Use Phaser 3 scenes, input and arcade physics.
+    - Three.js (3D) | Use Three.js for rendering, with the game logic kept separate.
+    - PixiJS (2D drawing only) | Use PixiJS for drawing, with your own loop, input and collision.
+    - Plain canvas | Use the 2D canvas API with no game library.
+- id: web-engine
+  header: Rendering
+  ask: What should draw the game?
+  when: rendering is being set up or replaced
+  options:
+    - WebGL | Use WebGL 2, which works on nearly all current devices.
+    - WebGPU, WebGL fallback | Use WebGPU where present and fall back to WebGL 2 with matching visuals.
+    - Plain 2D canvas | Use the 2D canvas, suited to fewer than a few hundred moving objects.
+- id: touch-scheme
+  header: Touch
+  ask: How should it play on a phone?
+  when: touch controls are being added
+  options:
+    - Virtual stick and buttons | Show a stick that appears under the left thumb, with action buttons on the right.
+    - Taps and swipes | Map actions to taps and swipes, with no on-screen buttons.
+    - Tilt | Steer by tilting, after asking for motion permission, with a touch fallback.
+- id: web-save-place
+  header: Save place
+  ask: Where should progress be kept?
+  when: saving is being added to a browser game
+  options:
+    - In the browser | Save on the device with a version number, and offer an export code.
+    - Browser, plus account | Save on the device first and sync when the player signs in, asking which to keep on conflict.
+- id: share-format
+  header: Share
+  ask: What do players share?
+  when: sharing or going viral is the point of the request
+  options:
+    - Result plus a challenge link | Share a short result and a link that starts the same challenge.
+    - Image or short clip | Create an image or clip of the best moment, with the link beside it.
+    - Link only | Share a link with a rich preview card.

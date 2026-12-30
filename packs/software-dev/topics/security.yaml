@@ -1,0 +1,23 @@
+title: Security and access
+topics:
+  - topic: auth
+    you_might_say: [login, sign in, sign up, logout, password, account, users]
+    experts_say: [session management, OAuth, password hashing, rate limiting, account recovery]
+    must_cover: [sign up, sign in, sign out and recovery, secure session storage and expiry, limits on attempts, protected pages and endpoints, errors that don't reveal which accounts exist]
+    often_forgotten: [email verification, the same person using two methods, signing out everywhere]
+    decisions: [login-method, account-access]
+    related: [permissions, api]
+  - topic: permissions
+    you_might_say: [admin, roles, only some people, private, access]
+    experts_say: [role-based access, ownership check, least privilege, deny by default]
+    must_cover: [roles and what each may do, checks on the server for every action, ownership of each record]
+    often_forgotten: [guessing another record's id, removing access already in use]
+    decisions: []
+    related: [auth]
+  - topic: secrets
+    you_might_say: [api key, token, password in code, env, secure]
+    experts_say: [secret store, environment separation, rotation, least privilege]
+    must_cover: [no secrets in code or logs, separate values per environment, how to replace one]
+    often_forgotten: [keys already in git history, keys sent to the browser]
+    decisions: []
+    related: [auth, integration]

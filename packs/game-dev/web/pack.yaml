@@ -1,0 +1,7 @@
+name: Web game
+description: A game that runs in the browser, built with JavaScript or TypeScript, canvas, WebGL or WebGPU.
+expert: a senior web game developer and game designer who has shipped browser games on phones and desktops
+aliases: [web game, browser game, html5 game, webgame, js game]
+signals: [browser game, web game, canvas, WebGL, WebGPU, Phaser, PixiJS, Three.js, Babylon.js, HTML5 game, io game, Vite game, play in the browser]
+misleading:
+  - a website that is not a game

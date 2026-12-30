@@ -1,0 +1,53 @@
+name: Add a rare skill
+description: Share what you know, so other people can ask like an expert. No code needed.
+title: "New skill: "
+labels: ["new skill"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write the way you talk. Short answers are fine. This page is public, so leave out names and private details.
+  - type: input
+    id: field
+    attributes:
+      label: What is the skill?
+      placeholder: Beekeeping
+    validations:
+      required: true
+  - type: textarea
+    id: asks
+    attributes:
+      label: What do beginners ask for?
+      description: Write three or more lines, in their words.
+      placeholder: |
+        get my bees ready for winter
+        why is my hive so quiet
+    validations:
+      required: true
+  - type: textarea
+    id: forgotten
+    attributes:
+      label: What do you check that beginners forget?
+      description: This is the most useful part. Numbers help.
+    validations:
+      required: true
+  - type: textarea
+    id: words
+    attributes:
+      label: Which expert words matter, and what do they mean?
+  - type: textarea
+    id: questions
+    attributes:
+      label: What do you ask someone before you start?
+      description: Add the usual answers. Say which one you recommend.
+  - type: textarea
+    id: finished
+    attributes:
+      label: How do you know the work is good?
+  - type: checkboxes
+    id: agree
+    attributes:
+      label: Permission
+      options:
+        - label: I wrote this, or I have the right to share it. The owner of Prompt Lens can add it, edit it and publish it as part of Prompt Lens.
+          required: true

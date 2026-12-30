@@ -1,0 +1,335 @@
+# "label | what the builder does if it is chosen". The first option is the recommended one.
+
+# Asked once per project, then remembered.
+- id: engine
+  header: Engine
+  scope: project
+  ask: What is the game built with?
+  when: nothing says which engine and the answer changes the code
+  options:
+    - Godot | Use Godot 4 nodes, scenes and its physics callbacks.
+    - Unity | Use Unity with C# components and its physics step.
+    - Unreal | Use Unreal with its character and gameplay framework.
+    - Browser (JavaScript) | Build it for the browser in TypeScript.
+- id: dimension
+  header: 2D or 3D
+  scope: project
+  ask: Is the game 2D or 3D?
+  when: movement, camera or art depends on it
+  options:
+    - 2D | Work in two dimensions, with sprites and 2D physics.
+    - 3D | Work in three dimensions, with models and 3D physics.
+- id: view
+  header: View
+  scope: project
+  ask: How does the player see the game?
+  when: movement, camera or aiming depends on it
+  options:
+    - Side view | Use side-on movement with gravity.
+    - Top-down | Use top-down movement on two axes with no gravity.
+    - Third person | Put the camera behind the character and move relative to it.
+    - First person | Move and aim from the character's eyes.
+- id: genre
+  header: Genre
+  scope: project
+  ask: What kind of game is it?
+  when: starting a new game with no genre given
+  options:
+    - Action or platformer | Put responsive movement and timing first.
+    - Strategy or tower defence | Put readable choices and counter-play first.
+    - Role-playing | Put progression and character growth first.
+    - Puzzle or casual | Put short sessions and instant clarity first.
+- id: platform
+  header: Platform
+  scope: project
+  ask: Where will people play it?
+  when: controls or performance limits depend on it
+  options:
+    - PC | Support keyboard and mouse, with gamepad as an option.
+    - Phone | Design for touch, small screens and interruptions.
+    - Both PC and phone | Support keyboard and touch from the start, sharing one input layer.
+- id: players
+  header: Players
+  scope: project
+  ask: How many people play together?
+  when: starting a new game, or the feature differs online
+  options:
+    - Single player | No networking; state lives on the device.
+    - Local co-op | Several players on one device, each with their own input.
+    - Online | Keep game state on an authoritative server from the start.
+
+# Movement
+- id: run-input
+  header: Run input
+  ask: How does the player start running?
+  when: running or sprinting is being added
+  options:
+    - Hold a key | Run while the key is held and return to walking on release; a key held in the air applies on landing.
+    - Toggle on and off | One press starts running and another stops it; stopping movement also ends it.
+    - Automatic after walking | Build up from walk to run after about 0.6 s of steady movement.
+- id: run-limit
+  header: Run limit
+  ask: What limits running?
+  when: running or sprinting is being added
+  options:
+    - Nothing | Running is unlimited, with no meter.
+    - Stamina bar | Running drains stamina, which refills after a short delay; running stops at zero and needs about 20% to start again.
+    - Cooldown | Running lasts a fixed time, then recharges.
+- id: movement-feel
+  header: Feel
+  ask: How should movement feel?
+  when: movement is being created or changed in a way that needs acceleration values
+  options:
+    - Snappy, arcade | Reach top speed in about 0.1 s and stop in about 0.08 s, with near-instant turns.
+    - Weighty, realistic | Reach top speed in about 0.4 s, with a visible wind-up, slower turns and a short slide to stop.
+    - Slippery, momentum | Keep speed after input ends, so slowing and turning are skills in themselves.
+- id: run-actions
+  header: When runni
+  ask: What can the player do while running?
+  when: running is being added and jumping or attacking exists or is implied
+  options:
+    - Jump and attack | Jumping keeps horizontal run speed, and attacking does not cancel the run.
+    - Jump only | Jumping keeps run speed; attacking drops to walking speed.
+    - Nothing else | Any other action ends the run.
+- id: jump-count
+  header: Air jumps
+  ask: How many jumps before landing?
+  when: a jump is being created and the number is not given
+  options:
+    - One | Allow a single jump, reset by touching the ground.
+    - Two (double jump) | Allow a second jump in the air with its own height and effect, reset on landing.
+- id: dash-protection
+  header: Dodge safety
+  ask: Is the player safe from damage while dashing?
+  when: a dash, dodge or roll is being added to a game with damage
+  options:
+    - Yes, briefly | Give invincibility for the first 60% of the dash, with a clear visual cue.
+    - No, only distance | The dash avoids damage only by moving out of the way.
+- id: dash-limit
+  header: Dash limit
+  ask: How often can the player dash?
+  when: a dash is being added
+  options:
+    - Short cooldown | Allow one dash about every 0.8 s, with a cue when it is ready.
+    - Charges | Give two charges that refill one at a time.
+    - Once per jump | Allow unlimited ground dashes but one in the air until landing.
+- id: feedback-strength
+  header: Impact
+  ask: How strong should impact effects be?
+  when: effects, shake or polish are the point of the request
+  options:
+    - Punchy but readable | Use brief hit-stop, light shake and short particles that never hide a threat.
+    - Subtle | Use small motion and sound cues with no shake.
+    - Over the top | Use heavy shake, long hit-stop and large effects, with a setting to reduce them.
+
+# Combat
+- id: combat-style
+  header: Fight style
+  ask: What should winning a fight depend on?
+  when: a combat system is being created
+  options:
+    - Timing and dodging | Use clear telegraphs and punish windows, with few but meaningful hits.
+    - Fast combos | Use short recovery, generous cancels and many weaker enemies.
+    - Positioning | Give attacks strong direction and range rules, so where you stand decides the fight.
+- id: combo-depth
+  header: Combo
+  ask: How many attacks chain together?
+  when: melee attacks are being added
+  options:
+    - Three-hit chain | Chain three attacks with a stronger last hit and a combo window of about 0.4 s.
+    - Single attack | Use one attack with no chain.
+    - Branching combos | Let light and heavy inputs branch into different finishers.
+- id: shot-type
+  header: Shot type
+  ask: Do shots travel or hit instantly?
+  when: shooting is being added
+  options:
+    - Travel (dodgeable) | Fire pooled projectiles with visible speed, swept collision and a lifetime.
+    - Instant hit | Cast a ray on fire, with a tracer and impact effect.
+- id: ammo-model
+  header: Ammo
+  ask: What limits shooting?
+  when: shooting is being added
+  options:
+    - Fire rate only | Allow unlimited ammo, limited by fire rate.
+    - Magazine and reload | Use a magazine with a reload that can be interrupted, and unlimited reserve.
+    - Limited pickups | Make ammo scarce, found in the level, with a dry-fire cue at zero.
+- id: death-penalty
+  header: On death
+  ask: What happens when the player dies?
+  when: death, lives or respawning is part of the request and not described
+  options:
+    - Back to checkpoint | Respawn at the last checkpoint within about 2 seconds, keeping progress.
+    - Restart the level | Restart the level from its beginning with its starting state.
+    - Run is over | End the run and return to the start, keeping only permanent unlocks.
+- id: ability-limit
+  header: Ability use
+  ask: What limits using abilities?
+  when: abilities or spells are being added
+  options:
+    - Cooldown | Give each ability its own cooldown, shown on its icon.
+    - Shared energy | Spend from one energy pool that refills over time or through fighting.
+    - Limited uses | Give a fixed number of uses, refilled at checkpoints.
+- id: tower-path
+  header: Enemy path
+  ask: Can towers change the path enemies take?
+  when: a tower defence is being created or its placement designed
+  options:
+    - Fixed path | Enemies follow a set route, and towers go only beside it.
+    - Players build the maze | Towers block movement and enemies re-route; refuse any placement that closes the last route.
+- id: tower-targeting
+  header: Targeting
+  ask: How do towers choose who to shoot?
+  when: towers or turrets are being added
+  options:
+    - First, with a choice | Default to the enemy furthest along the path, with a per-tower setting for first, strongest or nearest.
+    - Always the nearest | Always shoot the nearest enemy in range.
+
+# Enemies
+- id: enemy-tactics
+  header: Tactics
+  ask: What should smarter enemies do that they don't do now?
+  when: enemy behaviour is being created or improved without saying how
+  options:
+    - Flank and take turns | Limit simultaneous attackers to about two while others move to open angles.
+    - Protect themselves | Retreat, take cover or heal when health is low.
+    - Call for help | Alert allies within a radius, with a visible tell the player can interrupt.
+    - Predict the player | Aim or move to where the player will be, with a cap so it can be dodged.
+- id: enemy-difficulty
+  header: Toughness
+  ask: How hard should they be to beat?
+  when: enemies are being created or made harder with no target given
+  options:
+    - Fair and readable | Telegraph every attack for 0.4 s or more and react after about 0.25 s.
+    - Punishing | Shorten telegraphs to about 0.25 s and punish missed attacks.
+    - Scales over time | Start gentle and raise speed, variety and numbers with progress.
+- id: boss-phases
+  header: Boss phases
+  ask: How should the boss fight develop?
+  when: a boss is being added
+  options:
+    - Two or three phases | Change the attack set at health thresholds, with a brief invulnerable transition.
+    - One phase that speeds up | Keep one attack set and shorten its gaps as health falls.
+- id: wave-start
+  header: Next wave
+  ask: When does the next wave start?
+  when: enemy waves are being added
+  options:
+    - Timer, or start early | Count down between waves, with a button to start early for a bonus.
+    - When all are dead | Start after the last enemy dies and a short rest, marking the last few so none hides.
+    - Constant stream | Spawn continuously and raise the rate over time.
+
+# Levels, progression, interface
+- id: level-build
+  header: Level source
+  ask: How are levels made?
+  when: levels are being created and the method is not given
+  options:
+    - Hand-made | Store each level as data in an editable format, built by hand.
+    - Generated | Generate levels from a seed with rules that keep them winnable.
+    - Hand-made pieces, mixed | Assemble hand-made rooms in a seeded order.
+- id: procgen-method
+  header: Generation
+  ask: How random should the levels be?
+  when: procedural generation is being added
+  options:
+    - Hand-made rooms, shuffled | Join room templates through matching exits, then validate the route.
+    - Fully generated | Generate layout from rules or noise, then run a check that rejects unwinnable results.
+- id: boredom-point
+  header: When dull
+  ask: When does it start to feel boring?
+  when: the person says the game is boring or not fun without saying where
+  options:
+    - In the first minute | Work on the main action itself, its response, feedback and first goal, before adding content.
+    - After ten minutes or so | Add variety and escalation to later rounds, such as new threats, choices and twists.
+    - After a few sessions | Add longer goals, such as unlocks, builds and goals that carry over.
+- id: currency-use
+  header: Coins buy
+  ask: What are coins spent on?
+  when: coins or money are being added
+  options:
+    - Upgrades | Sell upgrades that change how the player plays, on a rising price curve.
+    - Cosmetics | Sell looks only, with no effect on power.
+    - Just score | Coins only add to the score and are never spent.
+- id: currency-loss
+  header: On death
+  ask: Are coins lost on death?
+  when: coins are being added to a game where the player can die
+  options:
+    - Keep them all | Coins stay banked through death.
+    - Drop some, recoverable | Drop half at the place of death, to be picked up once.
+    - Lose them all | Reset to zero on death, with a way to bank them earlier.
+- id: difficulty-model
+  header: Difficulty
+  ask: How should difficulty be set?
+  when: balancing or difficulty is the point of the request
+  options:
+    - Same for all, rising | Use one tuned curve that rises with progress, with peaks and rests.
+    - Player picks a level | Offer named difficulty options that change speed, damage and timing, not only health.
+    - Adapts to the player | Adjust within narrow limits from recent deaths and successes.
+- id: inventory-model
+  header: Inventory
+  ask: What limits what the player carries?
+  when: an inventory is being added
+  options:
+    - Slots with stacks | Use a fixed number of slots, with stack limits per item.
+    - No limit | Carry everything, with sorting and search.
+    - Weight or grid | Make space itself the puzzle, by weight or item shape.
+- id: health-display
+  header: Health bars
+  ask: Where should health be shown?
+  when: a health bar is being added and its place is not given
+  options:
+    - Player on HUD, enemies above | Show the player's health on the HUD and enemy bars above them once damaged.
+    - HUD only | Show only the player's health, on the HUD.
+    - No bars | Show health through the character's look, sound and screen effects.
+- id: art-source
+  header: Art
+  ask: What art should it use for now?
+  when: visuals are needed and none exist
+  options:
+    - Simple placeholders | Use plain shapes in a fixed palette, named so real art can replace them.
+    - Free asset pack | Use one consistent free pack and record its licence.
+    - Generate it in code | Draw shapes and effects in code with a clear style guide.
+
+# Online and business
+- id: net-model
+  header: Network
+  ask: How do players connect?
+  when: online play is being added
+  options:
+    - Dedicated server | Run an authoritative server; clients send inputs, predict locally and correct.
+    - One player hosts | One player's game is the authority, with handling for the host leaving.
+    - Turn-based | Exchange turns through a server, so delay does not matter.
+- id: player-count
+  header: Match size
+  ask: How many players in one match?
+  when: online play is being added
+  options:
+    - 2 to 4 | Tune sync and camera for 2 to 4 players.
+    - 5 to 10 | Send only what is relevant to each player, for up to 10.
+    - More than 10 | Plan for interest management and higher server cost from the start.
+- id: leaderboard-scope
+  header: Leaderboard
+  ask: Which scores should the leaderboard show?
+  when: a leaderboard is being added
+  options:
+    - Daily and all-time | Keep a daily board and an all-time board, and always show the player's own rank.
+    - Friends only | Rank only friends or a shared group.
+    - All-time only | Keep one permanent board.
+- id: save-model
+  header: Saving
+  ask: When does the game save?
+  when: saving is being added
+  options:
+    - Automatically | Save at checkpoints and on exit, with a small saving indicator.
+    - Player chooses | Save on demand into several slots.
+    - Both | Autosave to its own slot, plus manual slots.
+- id: money-model
+  header: Earning
+  ask: How should the game make money?
+  when: monetisation is the point of the request
+  options:
+    - One-off price | Sell the full game once, with a demo.
+    - Free with optional ads | Offer rewarded ads the player chooses, never during play.
+    - Free with cosmetics | Sell looks only, never power.

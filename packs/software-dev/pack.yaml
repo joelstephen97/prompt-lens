@@ -1,0 +1,9 @@
+name: Software development
+description: Building software that is not a game, including features, APIs, data, integrations, automation, tools and services.
+expert: a senior software engineer who designs, ships and maintains production systems
+existing: code
+aliases: [software, software dev, programming, coding, app development, backend]
+signals: [API, database, endpoint, login, script, backend, integration, webhook, CLI, automation, bot, schema, sync, import, export]
+misleading:
+  - using someone else's app or website
+  - writing about software, such as a CV or an article

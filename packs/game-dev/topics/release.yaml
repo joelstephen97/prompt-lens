@@ -1,0 +1,30 @@
+title: Release and learning
+topics:
+  - topic: playtesting
+    you_might_say: [test with friends, feedback, playtest, is it fun]
+    experts_say: [playtest script, observation over opinion, think-aloud, hypothesis]
+    must_cover: [the question being tested, tasks, what to watch, 5 or so fresh players, what result changes the plan]
+    often_forgotten: [explaining the game to testers, asking leading questions]
+    decisions: []
+    related: [analytics, core-loop]
+  - topic: analytics
+    you_might_say: [analytics, track players, where do they quit, metrics]
+    experts_say: [funnel, retention, event schema, death heatmap]
+    must_cover: [questions first, then events, first-session funnel, consent and privacy, version on every event]
+    often_forgotten: [logging everything and using none, test sessions in the data]
+    decisions: []
+    related: [playtesting, difficulty]
+  - topic: store-page
+    you_might_say: [steam page, trailer, release, publish, launch]
+    experts_say: [hook in the first five seconds, capsule art, wishlist, genre tags]
+    must_cover: [one-sentence hook, gameplay first in the trailer, readable capsule at small size, accurate tags]
+    often_forgotten: [starting early, logo intros, screenshots without UI context]
+    decisions: []
+    related: [playtesting]
+  - topic: monetisation
+    you_might_say: [make money, ads, in-app purchases, sell]
+    experts_say: [premium or free-to-play, rewarded ads, cosmetic purchases, conversion]
+    must_cover: [model matched to genre and platform, where offers appear, never interrupting play, rules for children and regions]
+    often_forgotten: [pay-to-win perception, refund handling]
+    decisions: [money-model]
+    related: [economy, analytics]

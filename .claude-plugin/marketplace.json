@@ -1,0 +1,8 @@
+{
+  "name": "prompt-lens",
+  "description": "Prompt Lens: ask in plain words, get expert work.",
+  "owner": { "name": "joelstephen97" },
+  "plugins": [
+    { "name": "prompt-lens", "source": "./", "description": "Turns a short, rough request into the brief an expert would write. Knows game development, web games, software and web apps. Anyone can add another field as a folder." }
+  ]
+}

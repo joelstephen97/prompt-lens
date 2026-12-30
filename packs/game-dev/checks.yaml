@@ -1,0 +1,38 @@
+movement:
+  - movement speed does not change with frame rate, where the game already runs on elapsed time
+  - no visible pop or foot slide between states
+  - all tuning values are in one place and can be changed without touching logic
+camera:
+  - the player and the next threat stay in view at full speed
+  - no jitter on landing, respawn or level edges
+combat:
+  - each attack hits a target at most once
+  - a new player can tell why they were hit
+  - attack timing values are data, not scattered constants
+enemy-ai:
+  - an observer can name what the enemy is about to do before it does it
+  - an enemy never stays stuck for more than about 2 seconds
+  - 30 active enemies stay within the frame budget
+levels:
+  - the level can be finished with the player's real jump and speed values
+  - there is no place where the player is stuck without a way to restart
+progression:
+  - earning and spending rates are written down and match a 10-minute play session
+  - progress survives closing and reopening the game
+ui:
+  - every screen works with each supported input device
+  - text is readable on the smallest supported screen
+art:
+  - player, threats and pickups are told apart in a one-second glance
+  - art can be replaced without changing game logic
+audio:
+  - frequent sounds vary and never pile up into a loud burst
+  - volume settings work and are remembered
+multiplayer:
+  - playable with 150 ms delay and 2% packet loss
+  - an edited client cannot change another player's result or its own score
+engineering:
+  - the simulation runs in a test without drawing anything
+  - 10 minutes of play shows no steady memory growth
+release:
+  - the result can be judged from numbers or observed behaviour, not opinion

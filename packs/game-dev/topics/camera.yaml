@@ -1,0 +1,30 @@
+title: Camera
+topics:
+  - topic: camera-follow
+    you_might_say: [camera follow, camera is shaky, camera feels weird, see ahead]
+    experts_say: [damped follow, dead zone, look-ahead, camera bounds]
+    must_cover: [horizontal and vertical damping, look-ahead in the direction of travel, clamping to level bounds, updating after the player moves]
+    often_forgotten: [vertical jitter while jumping, snap on respawn or teleport, pixel snapping in pixel art]
+    decisions: []
+    related: [walk, run, camera-framing]
+  - topic: camera-framing
+    you_might_say: [zoom, zoom out, boss camera, show both players]
+    experts_say: [dynamic framing, target group, zoom limits, field of view]
+    must_cover: [what must stay visible, zoom range and speed, how control returns to the player]
+    often_forgotten: [different screen shapes, UI covering the action]
+    decisions: []
+    related: [camera-follow, boss]
+  - topic: camera-shake
+    you_might_say: [shake, screen shake, impact, explosion feel]
+    experts_say: [trauma-based shake, noise-driven offset, decay]
+    must_cover: [strength per event, decay time, a cap when events stack]
+    often_forgotten: [a setting to turn it off, shake moving the aiming point]
+    decisions: [feedback-strength]
+    related: [game-feel]
+  - topic: camera-third-person
+    you_might_say: [third person camera, camera goes through walls, orbit]
+    experts_say: [orbit rig, occlusion handling, collision sweep, shoulder offset]
+    must_cover: [orbit limits, wall collision, sensitivity and inversion, lock-on behaviour if present]
+    often_forgotten: [recovering smoothly after occlusion, tight interiors]
+    decisions: []
+    related: [camera-follow]

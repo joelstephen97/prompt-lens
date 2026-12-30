@@ -1,0 +1,33 @@
+- id: stack
+  header: Stack
+  scope: project
+  ask: What should it be built with?
+  when: starting a new web project with no framework given
+  options:
+    - Next.js and TypeScript | Use Next.js with the App Router, server components by default and strict TypeScript.
+    - Astro | Use Astro, shipping no JavaScript except where a part needs it.
+    - Plain HTML and CSS | Use static files with no build step.
+- id: page-goal
+  header: Page goal
+  ask: What should a visitor do on this page?
+  when: a page is being created or redesigned and its purpose is not given
+  options:
+    - Get in touch or sign up | Build the page around one contact or sign-up action, repeated once near the end.
+    - Understand it quickly | Lead with a one-line explanation and proof, then detail.
+    - Buy or start using it | Lead with the product, the price and a direct start button.
+- id: design-direction
+  header: Look
+  ask: What direction should the look take?
+  when: a visual redesign is asked for with no direction
+  options:
+    - Calm and minimal | Use generous space, one accent colour and few elements per screen.
+    - Bold and expressive | Use large type, strong colour and one memorable visual idea.
+    - Dense and practical | Show more information per screen with compact spacing and clear tables.
+- id: motion-level
+  header: Motion
+  ask: How much motion should there be?
+  when: animation is the point of the request
+  options:
+    - Subtle and useful | Animate only state changes and entrances under 300 ms.
+    - One showpiece | Add a single standout animation and keep the rest subtle.
+    - Rich throughout | Use scroll-linked and page transitions, tested on a mid-range phone.

@@ -1,0 +1,37 @@
+title: Multiplayer
+topics:
+  - topic: netcode
+    you_might_say: [multiplayer, online, play with friends, co-op, pvp, laggy]
+    experts_say: [authoritative server, client prediction, reconciliation, entity interpolation, lag compensation, tick rate]
+    must_cover: [who owns the truth, what is synchronised and how often, hiding delay for own and other players, joining and leaving, behaviour at 150 ms and 2% loss]
+    often_forgotten: [host leaving, version mismatch, cost of servers, testing with simulated lag]
+    decisions: [net-model, player-count]
+    related: [matchmaking, anti-cheat]
+  - topic: matchmaking
+    you_might_say: [lobby, matchmaking, invite, room, party]
+    experts_say: [lobby state, room codes, skill rating, backfill]
+    must_cover: [create, join and leave, ready state, full or closed rooms, reconnecting]
+    often_forgotten: [too few players online, host change, names and moderation]
+    decisions: []
+    related: [netcode]
+  - topic: anti-cheat
+    you_might_say: [cheating, hackers, fair, fake scores]
+    experts_say: [server validation, sanity limits, replay verification]
+    must_cover: [never trusting results from the client, limits on speed, rate and score, what happens to rejected results]
+    often_forgotten: [false positives from lag, logging evidence]
+    decisions: []
+    related: [netcode, leaderboard]
+  - topic: leaderboard
+    you_might_say: [leaderboard, high score, ranking, scores]
+    experts_say: [score validation, ties, time windows, percentile rank]
+    must_cover: [score definition and ties, daily, weekly or all-time, server checks, showing the player's own rank]
+    often_forgotten: [impossible scores at the top, offensive names, empty boards at launch]
+    decisions: [leaderboard-scope]
+    related: [anti-cheat, unlocks]
+  - topic: local-multiplayer
+    you_might_say: [split screen, two players, same keyboard, couch co-op]
+    experts_say: [per-player input, shared or split camera, join in progress]
+    must_cover: [device assignment, camera with players apart, telling players apart]
+    often_forgotten: [keyboards that drop simultaneous keys, controller disconnect]
+    decisions: []
+    related: [camera-framing]

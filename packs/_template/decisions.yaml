@@ -1,0 +1,9 @@
+# "label | what to do if it is chosen". Put the recommended option first.
+# Add "scope: project" to a decision that is asked once and then remembered.
+- id: mood
+  header: Mood
+  ask: What mood should the picture have?
+  when: a portrait is asked for with no mood given
+  options:
+    - Bright and friendly | Use a 2 to 1 ratio with a large soft source.
+    - Dramatic | Use an 8 to 1 ratio with a small, high key light.
