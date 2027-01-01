@@ -123,23 +123,36 @@ function clean(text: string): string {
   let isComment = false
   for (let line of lines.slice(end + 1)) {
     line = visible(line.slice(0, LINE).replace(/\t/g, '  '))
-    if (isComment) {
-      const close = line.indexOf('-->')
-      if (close < 0) continue
-      isComment = false
-      line = line.slice(close + 3)
+    const wasComment = isComment
+    let rest = line
+    line = ''
+    while (rest) {
+      const at = rest.indexOf(isComment ? '-->' : '<!--')
+      if (!isComment) line += at < 0 ? rest : rest.slice(0, at)
+      if (at < 0) break
+      rest = rest.slice(at + (isComment ? 3 : 4))
+      isComment = !isComment
     }
-    line = line.replace(/<!--.*?-->/g, '')
-    const open = line.indexOf('<!--')
-    if (open >= 0) {
-      isComment = true
-      line = line.slice(0, open)
-    }
+    if (wasComment && !line) continue
     const level = /^#{1,6}(?= )/.exec(line)?.[0].length ?? 0
     if (level && (!legal || level <= legal)) legal = LEGAL.test(line.slice(level).replace(/^[^\p{L}]+/u, '')) ? level : 0
-    if (!legal) kept.push(line.replace(/!?\[!\[.*?\)\]\(.*?\)|!\[.*?\]\(.*?\)|<[^>]+>/g, ''))
+    if (!legal) kept.push(withoutTags(line.replace(/!?\[!\[.*?\)\]\(.*?\)|!\[.*?\]\(.*?\)/g, '')))
   }
   return kept.join('\n').replace(/\n{3,}/g, '\n\n').trim()
+}
+
+/** "a <b>c</b>" is "a c", and "a < b" stays, because no tag starts with a space. */
+function withoutTags(line: string): string {
+  let out = ''
+  let from = 0
+  for (let at = line.indexOf('<'); at >= 0; at = line.indexOf('<', from)) {
+    const end = line.indexOf('>', at)
+    if (end < 0) break
+    const isTag = /[a-z/!]/i.test(line[at + 1]!)
+    out += line.slice(from, isTag ? at : at + 1)
+    from = isTag ? end + 1 : at + 1
+  }
+  return out + line.slice(from)
 }
 
 /** Paragraphs and top-level list items, each with the heading above it. */

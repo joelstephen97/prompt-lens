@@ -95,3 +95,9 @@ test('a huge folder or file costs little', async () => {
   assert.deepEqual(read, ['/p/RULES.md'])
   assert.ok(lists < 60, String(lists))
 })
+
+test('tags and comments go, on one line or many, and the words stay', async () => {
+  const text = '<h1 align="center">Tidewell</h1>\n- Never <b>ever</b> add a timer. <!-- one --> Two <!-- three -->\n<!-- four\nfive --> Six\n- Keep a < b and c > d.\n- At least <3 seconds.\n<!-- never closed\n- Seven.'
+  const { full } = await projectNotes(project({ '/p/README.md': text }).reader, '/p', 'add ads')
+  assert.equal(full, 'Tidewell\n- Never ever add a timer.  Two \n\n Six\n- Keep a < b and c > d.\n- At least <3 seconds.')
+})
