@@ -11,10 +11,11 @@ const DRAFT = {
   action: 'refine', switch_to: '', goal: 'Add a run state.', sections: [{ title: 'Movement', points: ['Define every transition.'] }],
   decisions: [], facts: [], assumptions: [], out_of_scope: [], done_when: [], project: '',
 }
+const CLASH = { rule: 'No timer.', why: 'w', breaks: true, options: [{ way: 'keep', label: 'Restart instead', effect: 'They want a restart.' }, { way: 'drop', label: 'Full countdown', effect: 'e' }] }
 
-function engine(on: any, { answer = 'Yes', surfaces = ['terminal'] as string[], isFilled = true } = {}) {
+function engine(on: any, { answer = 'Yes', surfaces = ['terminal'] as string[], isFilled = true, isOpen = false } = {}) {
   const clock = mock.clock(on)
-  const seen = { models: [] as string[], asked: [] as string[], status: [] as (string | undefined)[], filled: [] as string[], reads: 0, box: '', clock }
+  const seen = { models: [] as string[], asked: [] as string[], status: [] as (string | undefined)[], filled: [] as string[], prompts: [] as string[], reads: 0, box: '', clock }
   mock.store(on)
   on('command.register', () => ({ value: { command: 'lens' } }))
   on('env.get', () => ({ value: undefined }))
@@ -26,19 +27,22 @@ function engine(on: any, { answer = 'Yes', surfaces = ['terminal'] as string[], 
   on('ui.status', (_: any, e: any) => { seen.status.push(e.text); return { value: undefined } })
   on('ui.toast', () => ({ value: undefined }))
   on('ui.log', () => ({ value: undefined }))
+  on('session.root', () => ({ value: '/work/tidewell' }))
   on('fs.exists', () => ({ value: false }))
   on('fs.list', (_: any, e: any) => {
     const dir = (name: string) => ({ name, kind: 'dir', size: 0, mtimeMs: 0, isLink: false })
     const file = (name: string) => ({ ...dir(name), kind: 'file' })
     const path = e.path.replace(/\\/g, '/')
+    if (path.endsWith('/work/tidewell')) return { value: isOpen ? [file('README.md'), file('.env')] : [] }
     if (path.endsWith('/packs')) return { value: [dir('tiny')] }
     if (path.endsWith('/tiny')) return { value: [file('pack.yaml'), dir('topics')] }
     return { value: [file('one.yaml')] }
   })
-  on('fs.read', (_: any, e: any) => ({ value: PACK[e.path.replace(/\\/g, '/').split('/tiny/')[1]] }))
+  on('fs.read', (_: any, e: any) => ({ value: e.path.endsWith('README.md') ? '# Tidewell\nA water puzzle.\n\n- No timer.' : PACK[e.path.replace(/\\/g, '/').split('/tiny/')[1]] }))
   on('model.complete', (_: any, e: any) => {
     seen.models.push(e.model)
-    const text = JSON.stringify(e.model === 'haiku' ? SORT : DRAFT)
+    seen.prompts.push(JSON.stringify(e))
+    const text = JSON.stringify(isOpen ? CLASH : e.model === 'haiku' ? SORT : DRAFT)
     return { value: { isAnswered: true, text, usage: { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } } }
   })
   on('tool.call', { tool: 'AskUserQuestion' }, (_: any, e: any) => {
@@ -149,7 +153,7 @@ test('history off reads no earlier messages, and questions off asks nothing', as
   await run($, 'questions off')
   expect(((await $.prompt.submit(typed('add a boss fight'))) as any).text).toContain('Original request')
   expect([seen.reads, seen.asked.length]).toEqual([0, 0])
-  expect(await run($, '')).toContain('questions off, review off, history off')
+  expect(await run($, '')).toContain('questions off, review off, history off, project on')
 })
 
 test('undo gives the line back, and status says what happened to it', async ($, on) => {
@@ -162,4 +166,17 @@ test('undo gives the line back, and status says what happened to it', async ($, 
   expect(seen.filled).toEqual(['raw: add a boss fight'])
   expect(((await $.prompt.submit(typed('raw: add a boss fight'))) as any).text).toBe('add a boss fight')
   expect(await run($, 'domains')).toContain('Tiny games (1 topic)')
+})
+
+test('in an open project it speaks up about a broken rule, until project is off', async ($, on) => {
+  const seen = engine(on, { isOpen: true, answer: 'Restart instead' })
+  const first: any = await $.prompt.submit(typed('add a timer'))
+  expect(first.text).toContain('This runs into a rule in the project\'s notes: "No timer"')
+  expect(first.text).toContain('Restart instead.\n\nThat is settled')
+  expect(seen.asked).toEqual(['This goes against your project\'s notes, under "Tidewell": "No timer". Which way should it go?'])
+  expect(await run($, '')).toContain('sent with your answer about a rule')
+  expect(await run($, 'stats')).toContain('- Rules in your notes: 1')
+  await run($, 'project off')
+  expect(((await $.prompt.submit(typed('add a timer'))) as any).text).toBe('add a timer')
+  expect(seen.models).toEqual(['haiku'])
 })

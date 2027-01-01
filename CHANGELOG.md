@@ -1,5 +1,13 @@
 # Changes
 
+## 0.5.0
+
+- **In a project with notes, Prompt Lens now checks your line against your own rules.** If you wrote "no accounts" and then type `add a login`, it quotes the rule and asks which way to go. Everything else goes through as you typed it.
+- **It no longer writes briefs in those projects.** We tested this, and the briefs made the results worse. Your agent can read the code, and Prompt Lens can't.
+- **`ask: <your line>`** brings the questions back for one line.
+- **`/lens project off`** stops it from reading your project's notes.
+- It now writes a brief for lines such as `backtest my strategy` and `the menu feels slow, fix it` every time. Before, it sometimes missed them.
+
 ## 0.4.0
 
 - **Quant trading is a new domain.** It covers market data, signals, backtests, risk and live trading. No working quant has checked it yet. If you are one, [tell us what is wrong](https://github.com/joelstephen97/prompt-lens/issues/new?template=bug.yml).

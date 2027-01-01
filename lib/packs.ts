@@ -48,7 +48,7 @@ export type Pack = {
 
 /** What packs are read through: the mod's `$.fs`, or Node's in the tools. */
 export type Reader = {
-  list(path: string): Promise<{ name: string; isDirectory: boolean }[]>
+  list(path: string): Promise<{ name: string; isDirectory: boolean; isLink?: boolean; size?: number }[]>
   read(path: string): Promise<string>
 }
 

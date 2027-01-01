@@ -22,7 +22,7 @@ A good topic contains facts a beginner would not think of. Leave out general adv
 
 ## Change the code
 
-Start with `lib/flow.ts`. It follows one line from Enter to the brief. `hooks/register.ts` connects it to Claude Code. `agents/on-enter.mjs` is the Enter hook for agents that can only add a note, such as Codex.
+Start with `lib/flow.ts`. It follows one line from Enter to the brief, or to the rule check in a project with notes. `lib/project.ts` chooses what to read from those notes. `hooks/register.ts` connects it to Claude Code. `agents/on-enter.mjs` is the Enter hook for agents that can only add a note, such as Codex.
 
 Run these before you finish. You need Node 22.18 or newer, and Python with PyYAML.
 
@@ -42,6 +42,7 @@ These use the person's Claude plan, so ask first:
 
 ```
 node tools/eval.ts domain
+node tools/eval.ts rules
 node tools/compare.ts fresh
 ```
 

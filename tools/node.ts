@@ -7,7 +7,7 @@ import type { Pack, Reader } from '../lib/packs.ts'
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..').replace(/\\/g, '/')
 export const reader: Reader = {
-  list: async path => (await readdir(path, { withFileTypes: true })).map(one => ({ name: one.name, isDirectory: one.isDirectory() })),
+  list: async path => (await readdir(path, { withFileTypes: true })).map(one => ({ name: one.name, isDirectory: one.isDirectory(), isLink: one.isSymbolicLink() })),
   read: path => readFile(path, 'utf8'),
 }
 

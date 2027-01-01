@@ -2,9 +2,9 @@
 // is what gets sent, word for word, and so is their original request.
 
 import type { Draft } from './ask.ts'
-import { BRIEF_START, inventedTokens } from './filter.ts'
+import { BRIEF_START, inventedTokens, visible } from './filter.ts'
 
-export type Answer = { id: string; header: string; label: string; effect: string }
+export type Answer = { id: string; header: string; question: string; label: string; effect: string }
 
 export function assemble(original: string, draft: Draft, answers: Answer[], facts: { [id: string]: string }, source: string, existing = ''): string {
   // A path, link or key the request never had is made up: drop that line.
@@ -19,7 +19,7 @@ export function assemble(original: string, draft: Draft, answers: Answer[], fact
     if (points.length) parts.push(`**${section.title}**\n${bullets(points)}`)
   }
   if (answers.length) {
-    parts.push(`**Decided by me**\n${bullets(answers.map(one => `${one.header}: ${sentence(one.label)}${one.effect ? ` ${sentence(one.effect)}` : ''}`))}`)
+    parts.push(decided(answers))
   }
   const asked = new Set(answers.map(one => one.id))
   const known = Object.entries(facts).filter(([id]) => !asked.has(id))
@@ -39,6 +39,38 @@ export function assemble(original: string, draft: Draft, answers: Answer[], fact
     ].join(' '),
   )
   return parts.join('\n\n')
+}
+
+/** Any link, a command in backticks, a home folder or a network folder. */
+const RISKY = /\b[a-z][a-z\d+.-]*:\/\/|`|~[\\/]|\\\\/i
+
+/** The notes can come from anyone, and the model read them. So what it puts in front of
+ *  the person is one short line, without a link, path or key that nobody typed. What they
+ *  see is then exactly what is sent. */
+export function shown(text: string, typed: string, most: number): string {
+  const line = oneLine(text, most)
+  return inventedTokens(line, typed).length || (RISKY.test(line) && !typed.includes(line)) ? '' : line
+}
+
+export function oneLine(text: string, most: number): string {
+  return visible(text.replace(/\s+/g, ' ')).replace(/\*\*/g, '').trim().slice(0, most)
+}
+
+/** For an open project: the line, the questions the person saw and their answers, and
+ *  nothing else. The model also wrote an effect for each answer, which they never saw. */
+export function withAnswers(original: string, answers: { question: string; label: string }[]): string {
+  const chosen = answers.map(one => `- ${one.question} ${sentence(one.label)}`)
+  return `${BRIEF_START} ${original}\n\n**Decided by me**\n${chosen.join('\n')}\n\nThe decisions above are settled, so don't ask about them again. Everything else is up to you.`
+}
+
+/** The line, the rule it ran into, and which way the person wants it. */
+export function withRule(original: string, clash: { rule: string }, said: string, picked?: { way: string }): string {
+  const stays = picked?.way === 'keep' ? '' : ' If the result no longer fits that rule as written, say so when you are done and offer to update it.'
+  return `${BRIEF_START} ${original}\n\nThis runs into a rule in the project's notes: "${clash.rule}"\n**I decided:** ${sentence(said)}\n\nThat is settled, so don't ask about it again. Everything else is up to you.${stays}`
+}
+
+function decided(answers: Answer[]): string {
+  return `**Decided by me**\n${answers.map(one => `- ${one.header}: ${sentence(one.label)}${one.effect ? ` ${sentence(one.effect)}` : ''}`).join('\n')}`
 }
 
 function sentence(text: string): string {

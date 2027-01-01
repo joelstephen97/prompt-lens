@@ -10,6 +10,7 @@ import type { Host, Session } from '../lib/flow.ts'
 import { PACK_SCHEMA, packFiles, packSystem, slugOf } from '../lib/newpack.ts'
 import { checkPack, findPack, loadPacks, titleOf } from '../lib/packs.ts'
 import type { Pack, Reader } from '../lib/packs.ts'
+import { NO_NOTES, projectIsOpen, projectNotes } from '../lib/project.ts'
 import type {} from '../types'
 
 const session = atom({ plugin: 'prompt-lens', key: 'session' } as const, NEW_SESSION)
@@ -30,7 +31,7 @@ export const register: Register = on => {
     await $.command.register({
       name: 'lens',
       description: 'Prompt Lens: turn a rough line into an expert brief',
-      argumentHint: '[on|off|questions|review|history|domains|domain <name>|last|undo|stats|forget|new <domain>|approve <domain>|help]',
+      argumentHint: '[on|off|questions|review|history|project|domains|domain <name>|last|undo|stats|forget|new <domain>|approve <domain>|help]',
     })
     return next(e)
   })
@@ -182,6 +183,11 @@ function hostOf($: $, before: Session, packs: Pack[], settings: Settings): Host 
         .slice(-6)
         .map(row => ({ role: row.role, text: row.text.replace(/\s+/g, ' ').slice(0, 700) }))
     },
+    async notes(request) {
+      const root = (await $.session.root()).replace(/\\/g, '/')
+      if (!settings.project) return { ...NO_NOTES, isOpen: await projectIsOpen(readerOf($), root) }
+      return projectNotes(readerOf($), root, request)
+    },
     async factsFor(project) {
       const kept = await $.store.get(`facts:${project}`)
       return typeof kept === 'object' && kept !== null && !Array.isArray(kept) ? (kept as { [id: string]: string }) : {}
@@ -190,11 +196,15 @@ function hostOf($: $, before: Session, packs: Pack[], settings: Settings): Host 
   }
 }
 
-async function openLibrary($: $): Promise<Library> {
-  const reader: Reader = {
-    list: async path => (await $.fs.list(path)).map(entry => ({ name: entry.name, isDirectory: entry.kind === 'dir' })),
+function readerOf($: $): Reader {
+  return {
+    list: async path => (await $.fs.list(path)).map(entry => ({ name: entry.name, isDirectory: entry.kind === 'dir', isLink: entry.isLink, size: entry.size })),
     read: path => $.fs.read(path),
   }
+}
+
+async function openLibrary($: $): Promise<Library> {
+  const reader = readerOf($)
   const home = (await $.env.get('CLAUDE_CONFIG_DIR')) ?? `${(await $.env.get('USERPROFILE')) ?? (await $.env.get('HOME')) ?? '.'}/.claude`
   // Your own packs live outside the plugin, so an update never removes them.
   const userRoot = `${home.replace(/\\/g, '/')}/prompt-lens/packs`
@@ -219,10 +229,7 @@ async function draftPack($: $, name: string, userRoot: string, all: Pack[]): Pro
     if (!reply.isAnswered) return `Could not draft it: the model gave no answer (${reply.reason}).`
     const files = packFiles(parseReply(reply.text), name)
     for (const [file, text] of Object.entries(files)) await $.fs.write(`${userRoot}/${slug}/${file}`, text)
-    const { packs, problems } = await loadPacks(
-      { list: async path => (await $.fs.list(path)).map(entry => ({ name: entry.name, isDirectory: entry.kind === 'dir' })), read: path => $.fs.read(path) },
-      userRoot,
-    )
+    const { packs, problems } = await loadPacks(readerOf($), userRoot)
     const pack = packs.find(one => one.id === slug)
     const issues = pack ? checkPack(pack, packs) : problems
     return [

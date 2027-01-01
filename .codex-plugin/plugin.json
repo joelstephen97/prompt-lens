@@ -1,6 +1,6 @@
 {
   "name": "prompt-lens",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Turns a short, rough request into the brief an expert would write. Knows game development, web games, software, web apps and quant trading.",
   "author": { "name": "joelstephen97" },
   "homepage": "https://github.com/joelstephen97/prompt-lens",

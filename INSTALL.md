@@ -4,8 +4,8 @@ Find your agent. Each part takes about a minute.
 
 | Your agent | What happens when you press Enter |
 |---|---|
-| [Claude Code](#claude-code) | Prompt Lens asks its questions, then replaces your line with the brief. |
-| [Codex](#codex) | Prompt Lens adds a note to a rough line. Codex then reads the expert knowledge and writes the brief itself. |
+| [Claude Code](#claude-code) | In a new project, Prompt Lens asks its questions, then replaces your line with the brief. In a project with notes, it speaks up only when your line breaks a rule in them. |
+| [Codex](#codex) | Prompt Lens adds a note to a rough line. In a new project, Codex then reads the expert knowledge and writes the brief itself. In a project with notes, it checks your line against them instead. |
 | [Cursor, Gemini CLI, OpenCode, Copilot and others](#other-agents) | Your agent decides when to use the skill. You can also ask for it by name. |
 | [Apps with no skills](#apps-with-no-skills) | You paste the knowledge in once. |
 

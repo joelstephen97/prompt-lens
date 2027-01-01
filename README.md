@@ -4,7 +4,7 @@
 
 # Prompt Lens
 
-Type a rough line and press Enter.<br>Prompt Lens asks what only you can decide, then your agent starts from an expert's brief.<br>Free for Claude Code, Codex, Cursor, Gemini CLI, OpenCode and more.
+Starting something new? Type a rough line, and your agent starts from an expert's brief.<br>In a project with notes? It stays quiet, until your line breaks a rule you wrote down.<br>Free for Claude Code, Codex, Cursor, Gemini CLI, OpenCode and more.
 
 [![Version](https://img.shields.io/github/v/release/joelstephen97/prompt-lens?style=flat-square&label=version&labelColor=1A1F28&color=FFB224)](https://github.com/joelstephen97/prompt-lens/releases)
 [![Tests](https://img.shields.io/github/actions/workflow/status/joelstephen97/prompt-lens/ci.yml?branch=main&style=flat-square&label=tests&labelColor=1A1F28&color=FFB224)](https://github.com/joelstephen97/prompt-lens/actions/workflows/ci.yml)
@@ -21,6 +21,20 @@ Type a rough line and press Enter.<br>Prompt Lens asks what only you can decide,
 |---|---|
 | `character should be able to run` | Start run speed at 1.7x walk speed.<br>Match the run cycle to ground speed, so the feet don't slide.<br>Allow no passing through thin walls.<br>Drain stamina, then refill it after a short delay.<br>Leave walking as it was. Add no dash or slide.<br>[Read the full brief](examples/game-running.md) |
 
+In a project with a README or design notes, you see this instead, and only when it matters:
+
+```
+You type:  add a 30 second timer
+
+This goes against your project's notes, under "Design rules":
+"There is no timer anywhere. Players can leave a level open for a week".
+Which way should it go?
+
+  1. Soft pace cue with no clock
+  2. Optional move counter
+  3. 30-second timer as requested
+```
+
 ## Install
 
 | Your agent | Run this in a terminal |
@@ -31,7 +45,7 @@ Type a rough line and press Enter.<br>Prompt Lens asks what only you can decide,
 
 Then start your agent in your project and type a rough line, such as `add a dash` or `add login to my api`.
 
-Claude Code gives you the full version: Prompt Lens asks the questions and replaces your line. In the other agents, your agent reads the same knowledge and writes the brief itself. [INSTALL.md](INSTALL.md) has the steps for each agent.
+Claude Code gives you the full version: Prompt Lens asks the questions and replaces your line. In the other agents, your agent reads the same knowledge and follows the same steps itself. We have not measured how well it does that. [INSTALL.md](INSTALL.md) has the steps for each agent.
 
 ## Why
 
@@ -52,7 +66,17 @@ Quant trading helps you build and test a strategy. It does not tell you what to 
 
 ## How it works
 
-This is what happens in Claude Code:
+This is what happens in Claude Code.
+
+**In a project with notes** (a README, `CLAUDE.md`, `AGENTS.md` or design notes):
+
+1. A small, fast model compares your line with the rules in those notes.
+2. If your line breaks no rule, it goes through as you typed it. You see nothing.
+3. If it breaks one, Prompt Lens quotes the rule and asks which way to go. It asks about each rule once a session.
+
+Your agent can read the code and Prompt Lens can't, so it gives no advice there. To get its questions anyway, type `ask:` before your line.
+
+**Anywhere else**, such as an empty folder or a small project without notes:
 
 1. Prompt Lens reads your line. If it is a question, a reply or a bug report, your line goes through as you typed it.
 2. It asks if it picked the right domain. If you say no, it stays quiet for the rest of the session.
@@ -103,8 +127,9 @@ These work in Claude Code.
 | `/lens` | Shows the domain in use, your settings and what happened to your last line. |
 | `/lens on` or `/lens off` | Turns it on or off in every session. |
 | `/lens review on` | Puts the brief in your prompt box, so you can change it first. |
-| `/lens questions off` | Writes the brief without questions. It lists what it assumed. |
+| `/lens questions off` | Writes the brief without questions. It lists what it assumed. This also stops the rule check. |
 | `/lens history off` | Stops it from reading earlier messages. |
+| `/lens project off` | Stops it from reading your project's notes. It then can't check your rules. |
 | `/lens domains` | Lists your domains. |
 | `/lens domain web game` | Sets the domain yourself. |
 | `/lens last` | Shows your last line and the brief that replaced it. |
@@ -113,9 +138,29 @@ These work in Claude Code.
 | `/lens forget` | Clears what it remembers about this session and project. |
 | `/lens new <domain>` | Writes a first draft of a new domain. |
 | `/lens approve <domain>` | Starts to use that draft. |
+| `ask: <your line>` | In a project with notes, asks what only you can decide first. |
 | `raw: <your line>` | Sends one line as you typed it. |
 
 ## Results
+
+### In a project with notes
+
+Another model wrote notes for six made-up projects, and lines to type in each one. Two runs gave the same result.
+
+| Lines | What Prompt Lens did |
+|---|---|
+| 42 lines that break a rule | It stopped all 42. |
+| 60 lines that break no rule | It let all 60 through. |
+
+Those notes are short. In two real projects with longer notes, each run stopped 12 to 14 of the 14 lines that break a rule. It stopped none of 27 others.
+
+Claude often finds the rule too, but late. In the same game project, we typed four lines that break a rule, without Prompt Lens. Claude asked first for one of them. For the other three, it started to build.
+
+With Prompt Lens, we built six such lines and took the first option each time. All six results did what that option said. That option often bends the rule, so choose another one if you want to keep it.
+
+We also tried full briefs in that project. They lost to the rough line in all five features we tested, so Prompt Lens no longer writes them there.
+
+### In a small project without notes
 
 It helps most when you care how the result behaves. For a small, obvious request, your own line can be better.
 
@@ -131,7 +176,8 @@ This was a small test. The judge read the code and did not play the games. We ch
 ## Cost and privacy
 
 - Prompt Lens uses your Claude plan. It sends most lines to a small model first, to find the domain. A larger model writes the brief.
-- A brief took about 8 seconds in our tests, plus your time to answer.
+- A brief took about 8 seconds in our tests, plus your time to answer. A rule check took about 4 seconds. Notes with no rules cost nothing.
+- In a project, it reads the README, agent rules and design notes, and sends parts of them to the same models. It never opens code or settings. To stop this, type `/lens project off`.
 - Those models see your line and short parts of the last six messages. To stop the second part, type `/lens history off`. Prompt Lens hides long keys first.
 - It sends nothing to any other service and collects no usage data.
 - It keeps your settings and project facts, such as your game engine, on your computer.

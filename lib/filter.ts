@@ -39,10 +39,35 @@ export function withoutRaw(text: string): string {
   return text.replace(/^\s*raw:\s*/i, '')
 }
 
+/** "ask: add a shop" wants the questions, wherever it is typed. */
+export function isAskedFor(text: string): boolean {
+  return /^\s*ask:\s*\S/i.test(text)
+}
+
+export function withoutAsk(text: string): string {
+  return text.replace(/^\s*ask:\s*/i, '')
+}
+
+/** A plain question, or running what exists: neither can break a written rule.
+ *  "why not add tabs" and "how about a timer" are requests, so they stay. */
+export function changesNothing(text: string): boolean {
+  const line = text.trim().toLowerCase()
+  if (/^(how about|what about|what if|why not|why don'?t|why can'?t)\b/.test(line)) return false
+  return /^(what|why|how|where|when|who|which|explain)\b/.test(line) || /^(commit|git|run the (tests?|build|linter?|app|game))\b/.test(line)
+}
+
+/** Words that state a rule. Notes without one have nothing to break. */
+export const RULE_WORDS = /\b(never|must|no|not|only|always|cannot|without|avoid|non-goals?|anti-goals?|rules?|principles?)\b|n['\u2019]t\b/i
+
 /** Long tokens mixing letters and digits: API keys, hashes, tokens. */
 const KEYLIKE = /\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{16,}\b/g
 const URL = /\bhttps?:\/\/[^\s<>"'`)\]]+/g
 const WINPATH = /\b[A-Za-z]:[\\/][^\s"'`<>|*?]+/g
+
+/** Without the characters that no screen shows: text from a stranger can hide words in them. */
+export function visible(text: string): string {
+  return text.replace(/[\p{C}\p{Default_Ignorable_Code_Point}]/gu, '')
+}
 
 /** Keys are hidden from the extra AI calls; the real text is still sent. */
 export function maskKeys(text: string): string {
