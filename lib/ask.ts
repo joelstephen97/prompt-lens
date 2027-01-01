@@ -184,12 +184,16 @@ export type Context = {
   settled?: string[]
 }
 
+/** A "<" before the name of a block: text inside a block must not open or close one. */
+const BLOCKS = /<(?=[\s/]*(?:project|conversation|known_facts|earlier_decisions|request)\b)/gi
+
 export function userMessage({ text, project, recent, facts, settled }: Context): string {
   const parts: string[] = []
-  if (project) parts.push(`<project>\n${project}\n</project>`)
-  if (recent.length) parts.push(`<conversation>\n${recent.map(one => `${one.role}: ${one.text}`).join('\n')}\n</conversation>`)
-  if (facts && Object.keys(facts).length) parts.push(`<known_facts>\n${Object.entries(facts).map(([id, value]) => `${id}: ${value}`).join('\n')}\n</known_facts>`)
-  if (settled?.length) parts.push(`<earlier_decisions>\n${settled.join('\n')}\n</earlier_decisions>`)
-  parts.push(`<request>\n${text}\n</request>`)
+  const add = (name: string, body: string) => parts.push(`<${name}>\n${body.replace(BLOCKS, '(')}\n</${name}>`)
+  if (project) add('project', project)
+  if (recent.length) add('conversation', recent.map(one => `${one.role}: ${one.text}`).join('\n'))
+  if (facts && Object.keys(facts).length) add('known_facts', Object.entries(facts).map(([id, value]) => `${id}: ${value}`).join('\n'))
+  if (settled?.length) add('earlier_decisions', settled.join('\n'))
+  add('request', text)
   return parts.join('\n\n')
 }

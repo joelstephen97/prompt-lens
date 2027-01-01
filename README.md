@@ -145,12 +145,12 @@ These work in Claude Code.
 
 ### In a project with notes
 
-Another model wrote notes for six made-up projects, and lines to type in each one. Two runs gave the same result.
+Another model wrote notes for six made-up projects, and lines to type in each one. We did this nine times while we finished this version.
 
 | Lines | What Prompt Lens did |
 |---|---|
-| 42 lines that break a rule | It stopped all 42. |
-| 60 lines that break no rule | It let all 60 through. |
+| 42 lines that break a rule | It stopped all 42, every time. |
+| 60 lines that break no rule | It let all 60 through in eight runs. In one run, it stopped one of them. |
 
 Those notes are short. In two real projects with longer notes, each run stopped 12 to 14 of the 14 lines that break a rule. It stopped none of 27 others.
 
