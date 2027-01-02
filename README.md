@@ -4,7 +4,7 @@
 
 # Prompt Lens
 
-Starting something new? Type a rough line, and your agent starts from an expert's brief.<br>In a project with notes? It stays quiet, until your line breaks a rule you wrote down.<br>Free for Claude Code, Codex, Cursor, Gemini CLI, OpenCode and more.
+Starting something new? Type a rough line, and your agent checks what an expert would check.<br>Working on code you already have? It adds a few sentences, or stays quiet.<br>If your line breaks a rule in your own notes, it stops and asks.<br>Free for Claude Code, Codex, Cursor, Gemini CLI, OpenCode and more.
 
 [![Version](https://img.shields.io/github/v/release/joelstephen97/prompt-lens?style=flat-square&label=version&labelColor=1A1F28&color=FFB224)](https://github.com/joelstephen97/prompt-lens/releases)
 [![Tests](https://img.shields.io/github/actions/workflow/status/joelstephen97/prompt-lens/ci.yml?branch=main&style=flat-square&label=tests&labelColor=1A1F28&color=FFB224)](https://github.com/joelstephen97/prompt-lens/actions/workflows/ci.yml)
@@ -15,24 +15,24 @@ Starting something new? Type a rough line, and your agent starts from an expert'
 
 </div>
 
-![A real Claude Code session. A rough line becomes a full brief after four questions.](assets/session.gif)
+![A real Claude Code session. A rough line becomes a short brief after two questions.](assets/session.gif)
 
-| You type | Claude gets |
+| You type | Claude also gets |
 |---|---|
-| `character should be able to run` | Start run speed at 1.7x walk speed.<br>Match the run cycle to ground speed, so the feet don't slide.<br>Allow no passing through thin walls.<br>Drain stamina, then refill it after a short delay.<br>Leave walking as it was. Add no dash or slide.<br>[Read the full brief](examples/game-running.md) |
+| `make a script that renames my photos by date` | Take the date from inside the photo, because copying a file resets its date.<br>Never overwrite: two photos can have the same second.<br>List the new names first, and rename only when told to.<br>[Read all of it](examples/rename-photos.md) |
 
-In a project with a README or design notes, you see this instead, and only when it matters:
+In a project with a README or design notes, you see something only when it matters. Claude reads your code first, and then asks:
 
 ```
 You type:  add a 30 second timer
 
-This goes against your project's notes, under "Design rules":
-"There is no timer anywhere. Players can leave a level open for a week".
-Which way should it go?
+Your notes say: "There is no timer anywhere. Players can leave a level open for a week."
+A 30-second timer breaks that. The code has no timer yet (src/main.js only tracks
+level.moves against par 12). Which way do you want to go?
 
-  1. Soft pace cue with no clock
-  2. Optional move counter
-  3. 30-second timer as requested
+  1. Bend the rule: optional timed mode
+  2. Keep the rule: 30s idle hint
+  3. Drop it: show moves vs par
 ```
 
 ## Install
@@ -43,47 +43,47 @@ Which way should it go?
 | **Codex** | `codex plugin marketplace add joelstephen97/prompt-lens`<br>`codex plugin add prompt-lens@prompt-lens` |
 | **Cursor, Gemini CLI, OpenCode, Copilot and others** | `npx skills add joelstephen97/prompt-lens` |
 
-Then start your agent in your project and type a rough line, such as `add a dash` or `add login to my api`.
+Then start your agent in your project and type a rough line, such as `make a snake game`.
 
 Claude Code gives you the full version: Prompt Lens asks the questions and replaces your line. In the other agents, your agent reads the same knowledge and follows the same steps itself. We have not measured how well it does that. [INSTALL.md](INSTALL.md) has the steps for each agent.
 
 ## Why
 
-**Expert knowledge is hard to reach.** A quant knows why a backtest lies. A sound engineer knows why a voice sounds thin. If you don't know what they check, you can't ask for it.
+**AI knows the common things. It guesses the rare ones.** Ask for a login page, and it does well. Ask about a service that few people write about, and it makes up names and limits that look right.
 
-In Prompt Lens, one expert writes down what they know in one folder. We call that folder a domain. After that, anyone can ask like that expert.
+So Prompt Lens has two parts.
 
-| Domain | It covers |
-|---|---|
-| Game development | 12 areas, such as movement, combat, enemies and levels |
-| Web game | Everything in Game development, plus browsers, phones and touch |
-| Software development | Data, security, reliability and product decisions |
-| Web apps | Everything in Software development, plus pages, forms and dashboards |
-| Quant trading | Market data, signals, backtests, risk and live trading |
-| **Yours** | **[Share what you know](https://github.com/joelstephen97/prompt-lens/issues/new?template=new-skill.yml).** You don't need to write code. |
+**Rare skills.** One person who knows a subject writes down the facts that AI gets wrong. After that, everyone has them. Your agent loads a skill by itself when your line needs it.
+
+| Rare skill | Claude alone | With the skill |
+|---|---|---|
+| [Fink alerts from the Rubin Observatory](.agents/skills/fink-lsst/SKILL.md): new supernovas, light curves and asteroids from the sky survey LSST | 25 of 44 right | 38 of 44 right |
+| **Yours** | | **[Share what you know](https://github.com/joelstephen97/prompt-lens/issues/new?template=new-skill.yml).** You don't need to write code. |
+
+**Common domains.** For games, web games, software, web apps and quant trading, Prompt Lens makes your agent think like an expert before it starts. Claude knows most of this already, so the gain here is smaller. [See the results](#results).
 
 Quant trading helps you build and test a strategy. It does not tell you what to buy. No working quant has checked it yet.
 
 ## How it works
 
-This is what happens in Claude Code.
+This is what happens in Claude Code when you press Enter. First, Prompt Lens looks at the project that Claude is working in.
 
-**In a project with notes** (a README, `CLAUDE.md`, `AGENTS.md` or design notes):
+| Where you are | What Prompt Lens does |
+|---|---|
+| **A project with notes** (a README, `CLAUDE.md`, `AGENTS.md` or design notes) | It compares your line with the rules in those notes. If your line breaks one, Claude reads the code, quotes the rule and asks which way to go. If not, you see nothing. |
+| **A project with code but no notes** | It adds five sentences to your line. They tell Claude to find what usually goes wrong with this, and to add nothing extra. It asks nothing. |
+| **Something new** | It asks how far to go: Quick, Solid or As typed. |
+| **The middle of a conversation** | It stays quiet, unless you start something new. |
 
-1. A small, fast model compares your line with the rules in those notes.
-2. If your line breaks no rule, it goes through as you typed it. You see nothing.
-3. If it breaks one, Prompt Lens quotes the rule and asks which way to go. It asks about each rule once a session.
+Questions, replies and bug reports always go through as you typed them.
 
-Your agent can read the code and Prompt Lens can't, so it gives no advice there. To get its questions anyway, type `ask:` before your line.
+**The three choices:**
 
-**Anywhere else**, such as an empty folder or a small project without notes:
+- **Quick** adds the same five sentences. There is no more waiting.
+- **Solid** asks at most two more questions. Then it sends a short brief with the mistakes to avoid and what it assumed. Your own words stay at the top.
+- **As typed** sends your line, and keeps Prompt Lens quiet for the rest of the session.
 
-1. Prompt Lens reads your line. If it is a question, a reply or a bug report, your line goes through as you typed it.
-2. It asks if it picked the right domain. If you say no, it stays quiet for the rest of the session.
-3. It asks up to four questions. Pick an answer or type your own.
-4. It sends the brief. Your own words stay at the top.
-
-To skip the questions, press Esc. Claude then gets your line as you typed it. To read the brief before you send it, type `/lens review on`.
+To skip a question, press Esc. Claude then gets your line as you typed it. To read a brief before you send it, type `/lens review on`. To get the questions in a project with notes, type `ask:` before your line.
 
 ## Examples
 
@@ -91,10 +91,10 @@ Prompt Lens wrote each brief. Nobody edited them.
 
 | You type | One thing the expert adds |
 |---|---|
-| [character should be able to run](examples/game-running.md) | Match the run cycle to ground speed, so the feet don't slide. |
-| [make it work on phones](examples/web-game-phones.md) | Release held buttons when the player leaves the tab. |
-| [add login to my api](examples/api-login.md) | Show the same error for a wrong password and an unknown account. |
-| [add search to the customers page](examples/web-app-search.md) | Don't let an old, slow result replace a newer one. |
+| [make a snake game](examples/snake-game.md) | Remember two quick turns, so a fast player doesn't crash into their own tail. |
+| [make a one-button jumping game for phones](examples/jumping-game.md) | Allow a jump for a moment after the edge. |
+| [make a script that renames my photos by date](examples/rename-photos.md) | Keep a list of old names, so you can undo it. |
+| [make a page where customers can book a time](examples/booking-page.md) | Let the database refuse a double booking, not the page. |
 | [backtest my moving average strategy](examples/quant-backtest.md) | Trade at the next bar's open, never on the bar that gave the signal. |
 | [plan a nice portrait photo of my friend](examples/photography-portrait.md) | Focus on the eye that is nearer to the camera. |
 
@@ -127,14 +127,15 @@ These work in Claude Code.
 | `/lens` | Shows the domain in use, your settings and what happened to your last line. |
 | `/lens on` or `/lens off` | Turns it on or off in every session. |
 | `/lens review on` | Puts the brief in your prompt box, so you can change it first. |
-| `/lens questions off` | Writes the brief without questions. It lists what it assumed. This also stops the rule check. |
+| `/lens questions off` | Asks nothing. Something new gets a brief that lists what it assumed. This also stops the rule check. |
 | `/lens history off` | Stops it from reading earlier messages. |
 | `/lens project off` | Stops it from reading your project's notes. It then can't check your rules. |
 | `/lens domains` | Lists your domains. |
 | `/lens domain web game` | Sets the domain yourself. |
 | `/lens last` | Shows your last line and the brief that replaced it. |
 | `/lens undo` | Puts your last line back in the box, to send as you typed it. |
-| `/lens stats` | Counts the briefs it has written. |
+| `/lens stats` | Counts the lines it changed, and the questions you answered or closed. |
+| `/lens rules` | Adds the free rule check to your `CLAUDE.md` and `AGENTS.md`, after you say yes. |
 | `/lens forget` | Clears what it remembers about this session and project. |
 | `/lens new <domain>` | Writes a first draft of a new domain. |
 | `/lens approve <domain>` | Starts to use that draft. |
@@ -143,40 +144,44 @@ These work in Claude Code.
 
 ## Results
 
-### In a project with notes
+We keep a set of 16 requests that we don't use while we work on Prompt Lens. Claude built each one twice in every way below. For 6 requests, tests ran the code. For the other 10, an AI judge checked the code against a list an expert would use. Both give a score from 0 to 100. The judge also chose between each result and the one from your rough line, without knowing which was which.
 
-Another model wrote notes for six made-up projects, and lines to type in each one. We did this nine times while we finished this version.
+| What Claude got | Expert checks | Lines of code | Chosen over the rough line |
+|---|---|---|---|
+| Your rough line | 79 | 80 | |
+| **Quick** | 87 | 126 | 17.5 of 32 |
+| **Solid** | 92 | 135 | 10.5 of 32, or 24.5 of 32 when the judge also saw your answers |
+| The brief from version 0.5.0 | 81 and 86 | 252 and 241 | 7 and 6.5 of 32 |
+| Your line and one free sentence | 90 | 109 | 22 of 32 |
 
-| Lines | What Prompt Lens did |
-|---|---|
-| 42 lines that break a rule | It stopped all 42, every time. |
-| 60 lines that break no rule | It let all 60 through in eight runs. In one run, it stopped one of them. |
+The free sentence is: "Work as a senior expert in this field. Before you write anything, think of what an expert would check that I forgot to mention, and build it in. Keep it as small as the request, and tell me what you assumed."
 
-Those notes are short. In two real projects with longer notes, each run stopped 12 to 14 of the 14 lines that break a rule. It stopped none of 27 others.
+So for common work, that sentence does about as well as Prompt Lens. Prompt Lens adds it for you, asks what only you can decide, and stays quiet when you don't need it. Most of the gain is in new work: there, your rough line got 55, Quick 78 and Solid 90. Where tests ran the code, the rough line already got 95. This was a small test.
 
-Claude often finds the rule too, but late. In the same game project, we typed four lines that break a rule, without Prompt Lens. Claude asked first for one of them. For the other three, it started to build.
+### Why the domains are short
 
-With Prompt Lens, we built six such lines and took the first option each time. All six results did what that option said. That option often bends the rule, so choose another one if you want to keep it.
+We asked Claude what it knows about each topic, without our text. It already listed 723 of our 840 points. We then cut half of the words, and real results stayed the same (341 and 338 of 400).
 
-We also tried full briefs in that project. They lost to the rough line in all five features we tested, so Prompt Lens no longer writes them there.
+### The rule check
 
-### In a small project without notes
+We typed 56 lines that break a rule and 87 that break none, in six made-up projects and two real ones. Prompt Lens found 55 or 56 of the 56, and spoke up for none of the others. Then we gave each of the 56 to a Claude that could edit files. It asked first every time and changed nothing.
 
-It helps most when you care how the result behaves. For a small, obvious request, your own line can be better.
+You can also get most of this for free, in any agent. Put these sentences in your `CLAUDE.md` or `AGENTS.md`. In Claude Code, `/lens rules` does it for you:
 
-We asked Claude to build ten small game features. It built each one twice: once from the rough line and once from the brief. An AI judge compared the code and did not know which was which.
+> Before you change anything, compare my request with the rules in this project's README and design notes (look in docs/ too). If it breaks one of them, don't start. Quote the rule and ask me which way to go: bend the rule, keep it, or drop it. If it breaks no rule, just do the work and don't mention this check.
 
-| What the judge knew | Brief won | Rough line won |
-|---|---|---|
-| The rough line and your answers | 15 of 20 | 5 of 20 |
-| The rough line only | 6 of 20 | 14 of 20 |
+With only those sentences, Claude stopped 55 of the 56. It also stopped 5 of 57 harmless lines. That check takes 10 to 20 seconds on every line. Prompt Lens takes about 4 on a harmless line, and 15 to 30 until the question when a line breaks a rule. Without either one, Claude often started to build first.
 
-This was a small test. The judge read the code and did not play the games. We changed some wording after the test, and we have not tested the software or quant domains this way.
+When a line does break a rule, Claude reads your code before it asks. An AI judge preferred that question to one written from the notes alone in 51.5 of 56 cases. Only 14 of them had code to read.
+
+### The rare skill
+
+Another model read the official documents and wrote 24 tasks after we finished the skill. We kept the 11 that were unlike our practice tasks. Claude did each one four times, without web access. A judge checked each answer for the fact that decides if it works. We also checked the facts in the skill against the live service.
 
 ## Cost and privacy
 
-- Prompt Lens uses your Claude plan. It sends most lines to a small model first, to find the domain. A larger model writes the brief.
-- A brief took about 8 seconds in our tests, plus your time to answer. A rule check took about 4 seconds. Notes with no rules cost nothing.
+- Prompt Lens uses your Claude plan. It sends most lines to a small model first. For something new, a larger model writes a brief while you read the first question, even if you then choose Quick.
+- In our tests, a brief took 5 to 7 seconds to write. A rule check took about 4 seconds. Notes with no rules cost nothing.
 - In a project, it reads the README, agent rules and design notes, and sends parts of them to the same models. It never opens code or settings. To stop this, type `/lens project off`.
 - Those models see your line and short parts of the last six messages. To stop the second part, type `/lens history off`. Prompt Lens hides long keys first.
 - It sends nothing to any other service and collects no usage data.

@@ -36,8 +36,6 @@ export type Pack = {
   signals: string[]
   misleading: string[]
   expert: string
-  /** What a change here is made to, such as `code`. */
-  existing: string
   isDraft: boolean
   areas: { id: string; title: string }[]
   topics: Topic[]
@@ -101,7 +99,6 @@ async function readPack(
     signals: strings(head.signals),
     misleading: strings(head.misleading),
     expert: text(head.expert),
-    existing: text(head.existing),
     isDraft: head.draft === true,
     areas: [],
     topics: [],
@@ -179,7 +176,6 @@ function inherit(pack: Pack, byId: Map<string, Pack>): Pack {
     areas,
     decisions,
     expert: pack.expert || parent.expert,
-    existing: pack.existing || parent.existing,
     examples: [parent.examples, pack.examples].filter(Boolean).join('\n\n'),
   }
 }
@@ -197,9 +193,9 @@ export function checkPack(pack: Pack, all: Pack[]): string[] {
   const ids = new Set(pack.decisions.map(one => one.id))
   const names = new Set(pack.topics.map(one => one.topic))
   for (const topic of pack.topics) {
-    for (const key of ['you_might_say', 'experts_say', 'must_cover'] as const) {
-      if (topic[key].length === 0) say(`topic "${topic.topic}" has no ${key}`)
-    }
+    if (topic.you_might_say.length === 0) say(`topic "${topic.topic}" has no you_might_say`)
+    // Only what the assistant does not know already is worth its place.
+    if (topic.must_cover.length + topic.often_forgotten.length + topic.decisions.length === 0) say(`topic "${topic.topic}" says nothing: give it must_cover, often_forgotten or decisions`)
     for (const id of topic.decisions) if (!ids.has(id)) say(`topic "${topic.topic}" uses decision "${id}", which is not in decisions.yaml`)
     for (const name of topic.related) if (!names.has(name)) say(`topic "${topic.topic}" is related to "${name}", which does not exist`)
   }
@@ -215,7 +211,6 @@ export function checkPack(pack: Pack, all: Pack[]): string[] {
   }
   const areas = new Set(pack.areas.map(area => area.id))
   for (const area of Object.keys(pack.checks)) if (!areas.has(area)) say(`checks.yaml names area "${area}", which has no topics file`)
-  for (const area of areas) if (!pack.checks[area]?.length) say(`area "${area}" has no "done when" checks`)
   if (renderPack(pack).length > 60000) say('over 60,000 characters: split part of it into a sub-pack')
   return out
 }
@@ -228,8 +223,8 @@ export function renderPack(pack: Pack): string {
     for (const topic of pack.topics.filter(one => one.area === area.id)) {
       out.push(`### ${topic.topic}`)
       out.push(`said as: ${topic.you_might_say.join(', ')}`)
-      out.push(`expert terms: ${topic.experts_say.join(', ')}`)
-      out.push(`must cover: ${topic.must_cover.join(', ')}`)
+      if (topic.experts_say.length) out.push(`expert terms: ${topic.experts_say.join(', ')}`)
+      if (topic.must_cover.length) out.push(`must cover: ${topic.must_cover.join(', ')}`)
       if (topic.often_forgotten.length) out.push(`often forgotten: ${topic.often_forgotten.join(', ')}`)
       if (topic.decisions.length) out.push(`decisions: ${topic.decisions.join(', ')}`)
       if (topic.related.length) out.push(`related: ${topic.related.join(', ')}`)

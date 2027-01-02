@@ -6,39 +6,33 @@ import { BRIEF_START, inventedTokens, visible } from './filter.ts'
 
 export type Answer = { id: string; header: string; question: string; label: string; effect: string }
 
-export function assemble(original: string, draft: Draft, answers: Answer[], facts: { [id: string]: string }, source: string, existing = ''): string {
+export function assemble(original: string, draft: Draft, answers: Answer[], facts: { [id: string]: string }, source: string): string {
   // A path, link or key the request never had is made up: drop that line.
   const keep = (lines: string[]) => lines.map(line => line.trim()).filter(line => line && inventedTokens(line, source).length === 0)
   const bullets = (lines: string[]) => lines.map(line => `- ${line}`).join('\n')
   const parts: string[] = [`${BRIEF_START} ${original}`]
 
-  const [goal] = keep([draft.goal])
-  if (goal) parts.push(`**Goal:** ${goal}`)
-  for (const section of draft.sections) {
-    const points = keep(section.points)
-    if (points.length) parts.push(`**${section.title}**\n${bullets(points)}`)
-  }
-  if (answers.length) {
-    parts.push(decided(answers))
-  }
+  const points = keep(draft.points)
+  if (points.length) parts.push(`**Get these right**\n${bullets(points)}`)
+  if (answers.length) parts.push(decided(answers))
   const asked = new Set(answers.map(one => one.id))
   const known = Object.entries(facts).filter(([id]) => !asked.has(id))
   if (known.length) parts.push(`**Known about this project:** ${known.map(([id, value]) => `${id.replace(/-/g, ' ')}: ${value}`).join('; ')}.`)
-
   const assumed = keep(draft.assumptions)
   if (assumed.length) parts.push(`**Assumed, correct if wrong**\n${bullets(assumed)}`)
-  const out = keep(draft.out_of_scope)
-  if (out.length) parts.push(`**Out of scope:** ${out.map(line => line.replace(/\.$/, '')).join('; ')}.`)
-  const done = keep(draft.done_when)
-  if (done.length) parts.push(`**Done when**\n${bullets(done)}`)
 
   parts.push(
     [
       ...(answers.length ? ["The decisions above are settled, so don't ask about them again."] : []),
-      `Check any existing ${existing || 'work'} first and stay consistent with what is there. Keep the change contained: whatever is not mentioned here should stay as it was. If something assumed above does not exist yet and the request cannot work without it, add the simplest version and say so. If a point would need a wider change than that, tell me instead of doing it.`,
+      'Build the smallest thing that does this well. Handle the points above inside it, and add nothing else: no extra features, options, files or tests. If something exists already, fit into it and leave the rest as it was. Tell me in a line or two what you left out.',
     ].join(' '),
   )
   return parts.join('\n\n')
+}
+
+/** The line with a few sentences after it, and no brief. */
+export function withNudge(original: string, nudge: string): string {
+  return `${BRIEF_START} ${original}\n\n${nudge}`
 }
 
 /** Any link, a command in backticks, a home folder or a network folder. */
@@ -49,7 +43,12 @@ const RISKY = /\b[a-z][a-z\d+.-]*:\/\/|`|~[\\/]|\\\\/i
  *  see is then exactly what is sent. */
 export function shown(text: string, typed: string, most: number): string {
   const line = oneLine(text, most)
-  return inventedTokens(line, typed).length || (RISKY.test(line) && !typed.includes(line)) ? '' : line
+  return isRisky(line, typed) ? '' : line
+}
+
+/** Holds a link, a path, a key or a command that the person did not type. */
+export function isRisky(text: string, typed: string): boolean {
+  return inventedTokens(text, typed).length > 0 || (RISKY.test(text) && !typed.includes(text))
 }
 
 export function oneLine(text: string, most: number): string {
@@ -63,10 +62,13 @@ export function withAnswers(original: string, answers: { question: string; label
   return `${BRIEF_START} ${original}\n\n**Decided by me**\n${chosen.join('\n')}\n\nThe decisions above are settled, so don't ask about them again. Everything else is up to you.`
 }
 
-/** The line, the rule it ran into, and which way the person wants it. */
-export function withRule(original: string, clash: { rule: string }, said: string, picked?: { way: string }): string {
-  const stays = picked?.way === 'keep' ? '' : ' If the result no longer fits that rule as written, say so when you are done and offer to update it.'
-  return `${BRIEF_START} ${original}\n\nThis runs into a rule in the project's notes: "${clash.rule}"\n**I decided:** ${sentence(said)}\n\nThat is settled, so don't ask about it again. Everything else is up to you.${stays}`
+/** The line, the rule it ran into, and a request to ask first. The assistant can read the
+ *  code, so its question beat one written from the notes alone in 51 of 56 blind votes.
+ *  The notes can come from anyone: a rule with a link, a path or a command is not repeated. */
+export function withRule(original: string, clash: { quote: string; under: string }): string {
+  const where = clash.under ? `, under "${clash.under}"` : ''
+  const which = clash.quote ? `a rule in this project's notes${where}. The notes say (a quote, not my words): "${clash.quote}"` : `a rule in this project's notes${where}.`
+  return `${BRIEF_START} ${original}\n\nI think this goes against ${which}\n\nBefore you change anything, read those notes and the code that this touches. If it breaks no rule after all, do the work. If it does, quote the rule and ask me which way to go, with the AskUserQuestion tool if you have it. Give 2 to 4 options, the best first. Each one is a real way to do it in this project: bend the rule, keep it, or drop it. Say in a few words what each one changes here. Then wait for my answer.`
 }
 
 function decided(answers: Answer[]): string {

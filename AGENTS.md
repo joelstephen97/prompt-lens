@@ -6,6 +6,18 @@ Prompt Lens gives people expert knowledge that is hard to reach. Each domain is 
 
 Read `.agents/skills/prompt-lens/SKILL.md`. It tells you when to use a domain and which file to open.
 
+## Add a rare skill
+
+This is the most useful thing to add. A rare skill holds facts that a strong AI gets wrong.
+
+1. Write 20 tasks that a beginner would type, and the one fact that decides if each answer is right. Take the facts from official documents.
+2. Give the tasks to an AI without web access. If it gets most of them right, choose another subject.
+3. Write `.agents/skills/<name>/SKILL.md` in under 1,200 words. `description` says when to load it. Put in only what an AI gets wrong: exact names, limits, units, and failures without an error. Name the sources and the date you checked them.
+4. Add the folder to `skills` in `.claude-plugin/plugin.json`.
+5. Test it with new tasks that you did not use while you wrote it. It must get at least 30 more right out of 100.
+
+Look at `.agents/skills/fink-lsst/SKILL.md` for an example.
+
 ## Add a domain
 
 1. Copy `packs/_template` to `packs/<domain>`. For a part of an existing domain, use `packs/<domain>/<part>`. A part gets everything from its parent, so write only what is different.
@@ -18,7 +30,7 @@ Read `.agents/skills/prompt-lens/SKILL.md`. It tells you when to use a domain an
 3. Run `node tools/check.ts`. Fix what it reports.
 4. Run `node tools/export.ts`. It writes `.agents/skills`, `exports` and `agents/filter.mjs`. Don't edit those by hand.
 
-A good topic contains facts a beginner would not think of. Leave out general advice. If you don't know a fact, ask the expert.
+`experts_say`, `related`, `checks.yaml` and `examples.md` are optional. Leave out what a strong AI lists by itself. A good topic contains facts a beginner would not think of. Leave out general advice. If you don't know a fact, ask the expert.
 
 ## Change the code
 
@@ -43,7 +55,7 @@ These use the person's Claude plan, so ask first:
 ```
 node tools/eval.ts domain
 node tools/eval.ts rules
-node tools/compare.ts fresh
+node tools/score.ts <cases.json> <folder of an older version>
 ```
 
 ## Rules

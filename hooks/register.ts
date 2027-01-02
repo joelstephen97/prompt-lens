@@ -10,7 +10,9 @@ import type { Host, Session } from '../lib/flow.ts'
 import { PACK_SCHEMA, packFiles, packSystem, slugOf } from '../lib/newpack.ts'
 import { checkPack, findPack, loadPacks, titleOf } from '../lib/packs.ts'
 import type { Pack, Reader } from '../lib/packs.ts'
-import { NO_NOTES, projectIsOpen, projectNotes } from '../lib/project.ts'
+import { NO_NOTES, lookAt, projectNotes } from '../lib/project.ts'
+import { RULE_LINE, ruleLineChanges } from '../lib/rule-line.ts'
+import { projectFolder } from '../lib/where.ts'
 import type {} from '../types'
 
 const session = atom({ plugin: 'prompt-lens', key: 'session' } as const, NEW_SESSION)
@@ -30,7 +32,7 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'lens',
-      description: 'Prompt Lens: turn a rough line into an expert brief',
+      description: 'Prompt Lens: start from what an expert would check',
       argumentHint: '[on|off|questions|review|history|project|domains|domain <name>|last|undo|stats|forget|new <domain>|approve <domain>|help]',
     })
     return next(e)
@@ -53,6 +55,10 @@ export const register: Register = on => {
     showDomain($, after, packs)
     if (outcome.note) $.ui.toast(outcome.note)
     $.ui.log(`${outcome.isRefined ? 'refined' : 'as typed'} (${outcome.why})`, { to: 'debug' })
+    if (outcome.asked) {
+      const { asked = 0, answered = 0, ...rest } = await statsOf($)
+      await $.store.set('stats', { ...rest, asked: asked + outcome.asked, answered: answered + outcome.answered })
+    }
     if (!outcome.isRefined) return next(outcome.text === e.text ? e : { ...e, text: outcome.text })
 
     const stats = await statsOf($)
@@ -87,6 +93,8 @@ export const register: Register = on => {
         return { text: showDomains(packs, drafts) }
       case 'stats':
         return { text: showStats(await statsOf($), packs) }
+      case 'rules':
+        return { text: await offerRuleLine($) }
       case 'undo': {
         if (!now.last) return { text: 'There is no brief to undo in this session.' }
         const line = `raw: ${now.last.original}`
@@ -128,6 +136,24 @@ export const register: Register = on => {
         return { text: HELP }
     }
   })
+}
+
+/** Shows the line, and adds it only after a yes. */
+async function offerRuleLine($: $): Promise<string> {
+  const line = `These sentences do the rule check in any agent, for free:\n\n${RULE_LINE}`
+  const root = await projectFolder(readerOf($), { start: await $.session.root(), now: await $.session.cwd(), home: await homeOf($) })
+  if (!root) return `${line}\n\nStart Claude Code in a project to add them to its notes.`
+  const { changes, isThere } = await ruleLineChanges(readerOf($), root)
+  if (isThere) return `${line}\n\nThey are in this project's notes already.`
+  if (changes.length === 0) return `${line}\n\nYour notes file is a link to another place, so add them there yourself.`
+  const names = changes.map(one => one.name).join(' and ')
+  const yes = `Add them to ${names}`
+  const said = await $.ui.ask(`Add the rule check to ${names} in ${root}? Every agent that reads it then checks your rules.`, { header: 'Rule check', options: [yes, 'No'] }).catch(() => 'No')
+  if (said !== yes) return `${line}\n\nNothing changed.`
+  // Read them again: the question can stay open while someone edits the file.
+  const { changes: latest } = await ruleLineChanges(readerOf($), root)
+  for (const one of latest) if (changes.some(shown => shown.path === one.path)) await $.fs.write(one.path, one.text)
+  return `Added to ${names}. To take it out again, delete the last part of the file.`
 }
 
 async function isTyped($: $, kind: string): Promise<boolean> {
@@ -183,9 +209,12 @@ function hostOf($: $, before: Session, packs: Pack[], settings: Settings): Host 
         .slice(-6)
         .map(row => ({ role: row.role, text: row.text.replace(/\s+/g, ' ').slice(0, 700) }))
     },
+    isRunning: async () => (await $.session.turns()) > 0,
     async notes(request) {
-      const root = (await $.session.root()).replace(/\\/g, '/')
-      if (!settings.project) return { ...NO_NOTES, isOpen: await projectIsOpen(readerOf($), root) }
+      // Claude often starts in one folder and works in another.
+      const root = await projectFolder(readerOf($), { start: await $.session.root(), now: await $.session.cwd(), home: await homeOf($) })
+      if (!root) return NO_NOTES
+      if (!settings.project) return { ...NO_NOTES, ...(await lookAt(readerOf($), root)) }
       return projectNotes(readerOf($), root, request)
     },
     async factsFor(project) {
@@ -203,9 +232,13 @@ function readerOf($: $): Reader {
   }
 }
 
+async function homeOf($: $): Promise<string> {
+  return (await $.env.get('USERPROFILE')) ?? (await $.env.get('HOME')) ?? ''
+}
+
 async function openLibrary($: $): Promise<Library> {
   const reader = readerOf($)
-  const home = (await $.env.get('CLAUDE_CONFIG_DIR')) ?? `${(await $.env.get('USERPROFILE')) ?? (await $.env.get('HOME')) ?? '.'}/.claude`
+  const home = (await $.env.get('CLAUDE_CONFIG_DIR')) ?? `${(await homeOf($)) || '.'}/.claude`
   // Your own packs live outside the plugin, so an update never removes them.
   const userRoot = `${home.replace(/\\/g, '/')}/prompt-lens/packs`
   const shipped = await loadPacks(reader, `${$.plugin.root.replace(/\\/g, '/')}/packs`)

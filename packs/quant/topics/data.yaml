@@ -1,23 +1,16 @@
 title: Market data
 topics:
   - topic: price-data
-    you_might_say: [get stock data, download prices, historical data, candles, price feed, crypto prices]
-    experts_say: [OHLCV bars, adjusted close, corporate actions, bar timestamp convention, vendor revisions]
-    must_cover: [source and its limits, bar size, exchange time zone with storage in UTC, whether a bar is stamped at its open or its close, splits and dividends, one stored raw copy that is never overwritten]
-    often_forgotten: [adjusted prices for returns but the real traded price for order size and cost, half days and holidays, licence terms of the data]
+    you_might_say: [get stock data, download prices]
+    must_cover: [whether a bar is stamped at its open or its close, splits and dividends]
+    often_forgotten: [adjusted prices for returns but the real traded price for order size and cost]
     decisions: [market, bar-size]
-    related: [data-quality, universe]
   - topic: data-quality
-    you_might_say: [clean the data, missing data, wrong prices, gaps, bad ticks]
-    experts_say: [missing bars, stale prices, outlier filter, duplicate timestamps, point-in-time data]
-    must_cover: [checks for gaps, duplicates and zero or negative prices, a report of what was changed, no filling of a gap with a later price]
+    you_might_say: [clean the data, missing data]
+    must_cover: [no filling of a gap with a later price]
     often_forgotten: [a repeated price can mean no trading, a filter must not remove real crashes]
-    decisions: []
-    related: [price-data, look-ahead]
   - topic: universe
-    you_might_say: [which stocks, all of the s&p 500, pick coins, list of symbols, scan the market]
-    experts_say: [point-in-time universe, survivorship bias, delisted securities, liquidity filter]
+    you_might_say: [which stocks, all of the s&p 500]
     must_cover: [membership as it was on each date, companies and coins that have since disappeared, a liquidity floor measured only from past data]
     often_forgotten: [the return on the day a stock is delisted, symbols that were renamed or reused]
     decisions: [universe-choice]
-    related: [price-data, look-ahead]

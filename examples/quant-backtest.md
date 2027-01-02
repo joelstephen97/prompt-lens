@@ -6,47 +6,28 @@ Domain: Quant trading
 
 | Question | Answer in bold |
 |---|---|
-| What do you trade? | **Stocks and ETFs (recommended)**<br>Crypto<br>Futures<br>Currencies |
-| How often should it look at prices? | **Once a day (recommended)**<br>Every hour<br>Every minute |
-| Can it bet on prices falling? | **Only buy (recommended)**<br>Buy and sell short |
-| What trading costs should it assume? | **Careful estimate (recommended)**<br>My own numbers |
+| Quant trading: how far should this go? To change the area, type its name. | Quick: small, with the usual mistakes avoided<br>**Solid: cover what an expert would insist on**<br>As typed |
+| What do you trade with this strategy? | **Stocks and ETFs (recommended)**<br>Crypto<br>Futures<br>Currencies |
+| When the average signals a fall, what should the strategy do? | **Sell and hold cash (recommended)**<br>Bet on the fall (short) |
 
 ## Sent instead
 
 **Original request:** backtest my moving average strategy
 
-**Goal:** Find out whether your moving average strategy would have made money after costs, using a backtest that cannot see the future.
-
-**Rule and timing**
-- Use your existing strategy rules if there is code or a description. If neither exists, ask for the rule before reporting any results.
-- Compute the averages on closed bars only, with no signal until the longest window is full.
-- Trade at the next bar's open at the earliest, never on the bar that produced the signal.
-- Keep the window lengths in one settings place. Do not tune them.
-
-**Accounting**
-- Charge fees, half the spread and slippage on every buy and sell.
-- Track cash, position and equity on every bar, and output a trade list that adds up to the final equity.
-- Adjust prices for any splits and dividends when computing returns.
-
-**Report**
-- Show yearly and per-year returns, volatility, maximum drawdown and number of trades after costs, beside buy and hold over the same dates.
+**Get these right**
+- Compute the signal on a bar's close and fill no earlier than the next bar's open; never earn the return of the bar that produced the signal.
+- Use the user's own moving average rules: type, lengths, entry and exit. Look for their code first; if none is available, ask rather than invent a crossover.
+- Charge fees, half-spread and slippage on every position change, starting near 0.05–0.1% per side for liquid stocks, and also show results at double that.
+- Use split- and dividend-adjusted prices, and start trading only after the longest average has enough history, without backfilling gaps.
+- Compare against buy-and-hold over the identical dates and costs, reporting return, maximum drawdown and trade count, with a trade list checkable by hand.
+- Run the stated lengths as given without tuning them; if variants are compared, keep the last 30% of dates untouched and report how many were tried.
 
 **Decided by me**
-- Market: Stocks and ETFs. Use exchange hours, corporate actions and whole or fractional shares as the broker allows.
-- Bar size: Once a day. Use daily bars. Decide after the close and trade at the next open.
-- Direction: Only buy. Hold a long position or cash. Never sell short.
-- Costs: Careful estimate. Use the venue's published fee plus half the spread and slippage, then show results at double that cost.
+- Market: Stocks and ETFs. Use exchange hours, split and dividend adjustments, and stock trading costs.
+- Direction: Sell and hold cash. Hold a long position or cash. Never sell short.
 
 **Assumed, correct if wrong**
-- You already have a moving average rule, in code or in your head. Its windows, symbols and exits are not stated in the request.
-- If you gave no rule and agree to a default, it is a 50/200 crossover that exits on the opposite cross.
+- The user already has specific moving average rules, in code or in their head, that the backtest must reproduce.
+- Daily bars are intended unless the user's rules or data say otherwise.
 
-**Out of scope:** Searching for better window lengths; Adding filters, stops or other indicators; Live or paper trading.
-
-**Done when**
-- No trade is dated on the same bar as its signal.
-- Removing all data after a chosen date leaves earlier signals unchanged.
-- Starting cash plus the profit and costs of every trade equals the final equity.
-- One trade worked out by hand matches the code from signal to exit.
-
-The decisions above are settled, so don't ask about them again. Check any existing strategy, data and code first and stay consistent with what is there. Keep the change contained: whatever is not mentioned here should stay as it was. If something assumed above does not exist yet and the request cannot work without it, add the simplest version and say so. If a point would need a wider change than that, tell me instead of doing it.
+The decisions above are settled, so don't ask about them again. Build the smallest thing that does this well. Handle the points above inside it, and add nothing else: no extra features, options, files or tests. If something exists already, fit into it and leave the rest as it was. Tell me in a line or two what you left out.

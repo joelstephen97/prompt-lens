@@ -1,37 +1,13 @@
 title: Art, animation and effects
 topics:
   - topic: blend-trees
-    you_might_say: [animation, animate, walk cycle, looks stiff, feet slide]
-    experts_say: [animation state machine, blend tree, root motion or in-place, animation events]
-    must_cover: [states and transition times, playback speed matched to movement, events for hits and footsteps, interrupt rules]
-    often_forgotten: [foot sliding, idle variety, gameplay waiting for animation to finish]
-    decisions: []
-    related: [run, melee]
+    you_might_say: [animation, animate]
+    must_cover: [states and transition times, events for hits and footsteps, interrupt rules]
+    often_forgotten: [idle variety, gameplay waiting for animation to finish]
   - topic: sprites
-    you_might_say: [sprite, pixel art, art, graphics, looks ugly, draw]
-    experts_say: [sprite sheet, atlas, pixels per unit, palette, silhouette]
-    must_cover: [size and pixel density, consistent palette and light direction, frame counts, atlas packing, placeholder plan]
-    often_forgotten: [mixed pixel sizes, bleeding between frames, readability against the background]
+    you_might_say: [sprite, pixel art]
+    must_cover: [placeholder plan]
     decisions: [art-source]
-    related: [blend-trees, visual-clarity]
   - topic: particles
-    you_might_say: [particles, explosion, effects, vfx, sparks, dust]
-    experts_say: [particle burst, additive blending, lifetime curves, effect budget]
-    must_cover: [purpose of each effect, duration and count, pooling, layering order]
-    often_forgotten: [hiding gameplay, cost of overlapping transparency]
+    you_might_say: [particles, explosion]
     decisions: [feedback-strength]
-    related: [game-feel, pooling]
-  - topic: visual-clarity
-    you_might_say: [cant see, confusing, too busy, messy, hard to read]
-    experts_say: [visual hierarchy, silhouette, value contrast, colour coding]
-    must_cover: [player, threats and pickups distinct at a glance, muted background, consistent colour meaning]
-    often_forgotten: [effects on top of threats, small screens]
-    decisions: []
-    related: [sprites, hud]
-  - topic: lighting
-    you_might_say: [lighting, shadows, dark, mood, atmosphere, day night]
-    experts_say: [key, fill and rim light, baked or dynamic lighting, post-processing, colour grading]
-    must_cover: [mood and focal point, light types and shadow cost, gameplay visibility in dark areas]
-    often_forgotten: [performance on weak devices, brightness setting]
-    decisions: []
-    related: [visual-clarity, performance]

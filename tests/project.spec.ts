@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { userMessage } from '../lib/ask.ts'
 import type { Reader } from '../lib/packs.ts'
-import { projectIsOpen, projectNotes } from '../lib/project.ts'
+import { lookAt, projectNotes } from '../lib/project.ts'
 
 /** A project made of `files`, and a list of what was read from it. */
 function project(files: Record<string, string>) {
@@ -40,15 +40,15 @@ test('from a long document it takes the rules and the parts about the request', 
 })
 
 test('a folder with no notes, or nothing at all, is not open', async () => {
-  assert.deepEqual(await projectNotes(project({ '/p/index.js': 'x' }).reader, '/p', 'add undo'), { about: '', full: '', isOpen: false })
-  assert.deepEqual(await projectNotes(project({}).reader, '/p', 'add undo'), { about: '', full: '', isOpen: false })
-  const { reader, read } = project({ '/p/README.md': 'x' })
-  assert.deepEqual([await projectIsOpen(reader, '/p'), read], [true, []])
+  const none = { about: '', full: '', isOpen: false, hasCode: false }
+  assert.deepEqual(await projectNotes(project({ '/p/index.js': 'x' }).reader, '/p', 'add undo'), { ...none, hasCode: true })
+  assert.deepEqual(await projectNotes(project({}).reader, '/p', 'add undo'), none)
+  const { reader, read } = project({ '/p/README.md': 'x', '/p/src/main.py': 'x' })
+  assert.deepEqual([await lookAt(reader, '/p'), read], [{ isOpen: true, hasCode: true }, []])
+  assert.deepEqual(await lookAt(project({ '/p/photos/cat.png': 'x', '/p/.venv/a.py': 'x' }).reader, '/p'), { isOpen: false, hasCode: false })
 })
 
-test('a folder of projects counts as open, and licence terms are not rules', async () => {
-  assert.equal(await projectIsOpen(project({ '/p/game/main.js': 'x', '/p/site/README.md': 'x' }).reader, '/p'), true)
-  assert.equal(await projectIsOpen(project({ '/p/Downloads/photo.png': 'x' }).reader, '/p'), false)
+test('licence terms are not rules', async () => {
   const { full } = await projectNotes(project({ '/p/README.md': '# Tidewell\n- No timer.\n\n## License\nYou must not sell this.\n\n## Rules\n- No ads.' }).reader, '/p', 'add ads')
   assert.match(full, /No timer[\s\S]*No ads/)
   assert.doesNotMatch(full, /sell/)
@@ -59,7 +59,7 @@ test('a linked file or folder is never followed', async () => {
   const entry = (name: string, isDirectory = false, isLink = false) => ({ name, isDirectory, isLink })
   const tree: Record<string, ReturnType<typeof entry>[]> = { '/p': [entry('README.md', false, true), entry('docs', true, true), entry('design', true)], '/p/docs': [entry('design.md')], '/p/design': [entry('rules.md', false, true)] }
   const reader = { list: async (path: string) => tree[path] ?? [], read: async (path: string) => { read.push(path); return 'secret' } }
-  assert.deepEqual(await projectNotes(reader, '/p', 'add ads'), { about: '', full: '', isOpen: false })
+  assert.deepEqual(await projectNotes(reader, '/p', 'add ads'), { about: '', full: '', isOpen: false, hasCode: false })
   assert.deepEqual(read, [])
 })
 

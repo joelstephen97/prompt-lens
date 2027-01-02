@@ -1,23 +1,8 @@
 title: Audio
 topics:
   - topic: sound-effects
-    you_might_say: [sound, sfx, audio, noise, footsteps]
-    experts_say: [variation pool, pitch randomisation, voice limiting, priority]
-    must_cover: [which events make sound, 3 to 5 variations for frequent sounds, volume groups, limit on overlapping voices]
-    often_forgotten: [the same sound many times in one frame, sound arriving late, mute setting]
-    decisions: []
-    related: [game-feel, music]
-  - topic: music
-    you_might_say: [music, soundtrack, background music, tense music]
-    experts_say: [adaptive music, vertical layering, horizontal re-sequencing, stingers, ducking]
-    must_cover: [states that change the music, transitions on the beat, seamless loops, ducking under key sounds]
-    often_forgotten: [music restarting on every retry, licence of the tracks]
-    decisions: []
-    related: [sound-effects]
+    you_might_say: [sound, sfx]
+    must_cover: [which events make sound]
   - topic: spatial-audio
-    you_might_say: [3d sound, hear enemies, direction, distance]
-    experts_say: [attenuation curve, panning, occlusion, listener position]
-    must_cover: [falloff distances, listener placement, which sounds stay flat]
-    often_forgotten: [listener on the camera when it should be on the player]
-    decisions: []
-    related: [sound-effects, perception]
+    you_might_say: [3d sound, hear enemies]
+    must_cover: [which sounds stay flat]

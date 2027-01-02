@@ -1,7 +1,6 @@
 name: Quant trading
 description: Building and testing trading strategies in code, including market data, signals, backtests, position sizing, risk limits, order execution and trading bots.
 expert: a senior quantitative developer who has taken strategies from research to live trading and has seen good backtests fail
-existing: strategy, data and code
 aliases: [quant, quant finance, algo trading, algorithmic trading, trading bot, backtesting]
 signals: [backtest, trading strategy, signal, Sharpe, drawdown, moving average, momentum, mean reversion, pairs trading, order book, slippage, position size, portfolio, candles, OHLCV, broker API, paper trading, market data]
 misleading:

@@ -4,7 +4,6 @@ name: Photography
 description: One sentence saying what belongs in this domain, and what does not.
 expert: a professional photographer with twenty years of studio and event work
 # What a change is made to: code, photos, a document. Leave out for "work".
-existing: photos
 aliases: [photo, photos]
 signals: [portrait, lens, shoot, lighting setup]
 misleading:

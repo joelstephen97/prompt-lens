@@ -6,19 +6,18 @@ const PACK: Record<string, string> = {
   'pack.yaml': 'name: Tiny games\ndescription: d\nexpert: an expert\nsignals: [t]\n',
   'topics/one.yaml': 'title: One\ntopics:\n  - topic: a\n    you_might_say: [x]\n    experts_say: [y]\n    must_cover: [z]\n',
 }
-const SORT = { action: 'refine', fit: 'sure', domains: ['tiny'], project: '' }
-const DRAFT = {
-  action: 'refine', switch_to: '', goal: 'Add a run state.', sections: [{ title: 'Movement', points: ['Define every transition.'] }],
-  decisions: [], facts: [], assumptions: [], out_of_scope: [], done_when: [], project: '',
-}
-const CLASH = { rule: 'No timer.', why: 'w', breaks: true, options: [{ way: 'keep', label: 'Restart instead', effect: 'They want a restart.' }, { way: 'drop', label: 'Full countdown', effect: 'e' }] }
+const SORT = { action: 'refine', fit: 'sure', starts: 'new', domains: ['tiny'], project: '' }
+const QUICK = 'Quick: small, with the usual mistakes avoided'
+const SOLID = 'Solid: cover what an expert would insist on'
+const DRAFT = { points: ['Define every transition.'], decisions: [], facts: [], assumptions: [] }
+const CLASH = { rule: 'No timer.', why: 'w', breaks: true }
 
-function engine(on: any, { answer = 'Yes', surfaces = ['terminal'] as string[], isFilled = true, isOpen = false } = {}) {
+function engine(on: any, { answer = SOLID, surfaces = ['terminal'] as string[], isFilled = true, isOpen = false, root = '/work/tidewell', cwd = root } = {}) {
   const clock = mock.clock(on)
   const seen = { models: [] as string[], asked: [] as string[], status: [] as (string | undefined)[], filled: [] as string[], prompts: [] as string[], reads: 0, box: '', clock }
   mock.store(on)
   on('command.register', () => ({ value: { command: 'lens' } }))
-  on('env.get', () => ({ value: undefined }))
+  on('env.get', (_: any, e: any) => ({ value: e.name === 'HOME' ? '/home/me' : undefined }))
   on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
   on('session.surfaces', () => ({ value: surfaces }))
   on('session.messages', () => { seen.reads += 1; return { value: [] } })
@@ -27,13 +26,16 @@ function engine(on: any, { answer = 'Yes', surfaces = ['terminal'] as string[], 
   on('ui.status', (_: any, e: any) => { seen.status.push(e.text); return { value: undefined } })
   on('ui.toast', () => ({ value: undefined }))
   on('ui.log', () => ({ value: undefined }))
-  on('session.root', () => ({ value: '/work/tidewell' }))
+  on('session.root', () => ({ value: root }))
+  on('session.cwd', () => ({ value: cwd }))
+  on('session.turns', () => ({ value: 0 }))
   on('fs.exists', () => ({ value: false }))
   on('fs.list', (_: any, e: any) => {
     const dir = (name: string) => ({ name, kind: 'dir', size: 0, mtimeMs: 0, isLink: false })
     const file = (name: string) => ({ ...dir(name), kind: 'file' })
     const path = e.path.replace(/\\/g, '/')
-    if (path.endsWith('/work/tidewell')) return { value: isOpen ? [file('README.md'), file('.env')] : [] }
+    if (path.endsWith('/work/tidewell')) return { value: isOpen ? [file('README.md'), file('.env'), dir('.git')] : [] }
+    if (path === '/home/me') return { value: [file('README.md')] }
     if (path.endsWith('/packs')) return { value: [dir('tiny')] }
     if (path.endsWith('/tiny')) return { value: [file('pack.yaml'), dir('topics')] }
     return { value: [file('one.yaml')] }
@@ -55,28 +57,37 @@ function engine(on: any, { answer = 'Yes', surfaces = ['terminal'] as string[], 
 }
 const typed = (text: string, kind = 'composer', more = {}) => ({ text, wait: false, origin: { kind }, ...more }) as any
 
-test('a typed prompt is replaced; the next one skips the domain question', async ($, on) => {
+test('a typed line gets a brief, after one question', async ($, on) => {
   const seen = engine(on)
   const first: any = await $.prompt.submit(typed('character should be able to run'))
   expect(first.text).toContain('**Original request:** character should be able to run')
   expect(first.text).toContain('Define every transition.')
-  expect(seen.asked).toEqual(['Refine this as Tiny games?'])
-  const second: any = await $.prompt.submit(typed('add coins'))
-  expect(second.text).toContain('**Original request:** add coins')
-  expect(seen.models).toEqual(['haiku', 'sonnet', 'sonnet'])
-  expect(seen.asked.length).toBe(1)
+  expect(seen.asked).toEqual(['Tiny games: how far should this go? To change the area, type its name.'])
+  expect(seen.models).toEqual(['haiku', 'sonnet'])
   expect(seen.status.at(-1)).toBe('Tiny games')
 })
 
-test('no means quiet for the session, and /lens on undoes it', async ($, on) => {
-  const seen = engine(on, { answer: 'No, send as typed' })
+test('quick adds a few sentences, and stats count the question', async ($, on) => {
+  engine(on, { answer: QUICK })
+  expect(((await $.prompt.submit(typed('add a boss fight'))) as any).text).toContain('Work as an expert.')
+  expect(await run($, 'stats')).toContain('Questions: 1 asked, 1 answered, 0 closed with Esc.')
+})
+
+test('"as typed" means quiet for the session, and /lens on undoes it', async ($, on) => {
+  const seen = engine(on, { answer: 'As typed' })
   const text = 'character should be able to run'
   expect(((await $.prompt.submit(typed(text))) as any).text).toBe(text)
   await $.prompt.submit(typed(text))
-  expect(seen.models).toEqual(['haiku'])
+  expect(seen.models).toEqual(['haiku', 'sonnet'])
   await $.command.run({ command: 'lens', args: 'on', origin: { kind: 'composer' } } as any)
   await $.prompt.submit(typed(text))
-  expect(seen.models).toEqual(['haiku', 'haiku'])
+  expect(seen.models.length).toBe(4)
+})
+
+test('it checks the rules of the project that Claude moved into', async ($, on) => {
+  const seen = engine(on, { isOpen: true, root: '/home/me', cwd: '/work/tidewell' })
+  expect(((await $.prompt.submit(typed('add a timer'))) as any).text).toContain('"No timer"')
+  expect(seen.models).toEqual(['haiku'])
 })
 
 test('only prompts a person typed are touched', async ($, on) => {
@@ -103,7 +114,7 @@ test('/lens off, status, domain, last and forget', async ($, on) => {
   expect(await run('')).toContain('Prompt Lens: off')
   expect(await run('domain tiny games')).toBe('Domain: Tiny games.')
   await $.prompt.submit(typed('add a boss fight'))
-  expect(seen.models).toEqual(['sonnet'])
+  expect(seen.models).toEqual(['haiku', 'sonnet'])
   expect(await run('last')).toContain('You typed:\nadd a boss fight')
   expect(await run('domain cooking')).toContain('No domain called "cooking"')
   await run('forget')
@@ -161,7 +172,7 @@ test('undo gives the line back, and status says what happened to it', async ($, 
   expect(await run($, 'undo')).toContain('no brief to undo')
   await $.prompt.submit(typed('add a boss fight'))
   expect(await run($, 'stats')).toContain('Tiny games: 1')
-  expect(await run($, '')).toContain('Last line: turned into a brief')
+  expect(await run($, '')).toContain('Last line: sent the way you chose')
   await run($, 'undo')
   expect(seen.filled).toEqual(['raw: add a boss fight'])
   expect(((await $.prompt.submit(typed('raw: add a boss fight'))) as any).text).toBe('add a boss fight')
@@ -169,14 +180,33 @@ test('undo gives the line back, and status says what happened to it', async ($, 
 })
 
 test('in an open project it speaks up about a broken rule, until project is off', async ($, on) => {
-  const seen = engine(on, { isOpen: true, answer: 'Restart instead' })
+  const seen = engine(on, { isOpen: true })
   const first: any = await $.prompt.submit(typed('add a timer'))
-  expect(first.text).toContain('This runs into a rule in the project\'s notes: "No timer"')
-  expect(first.text).toContain('Restart instead.\n\nThat is settled')
-  expect(seen.asked).toEqual(['This goes against your project\'s notes, under "Tidewell": "No timer". Which way should it go?'])
-  expect(await run($, '')).toContain('sent with your answer about a rule')
+  expect(first.text).toContain('I think this goes against a rule in this project\'s notes, under "Tidewell".')
+  expect(first.text).toContain('"No timer"')
+  expect(seen.asked).toEqual([])
+  expect(await run($, '')).toContain('a request to ask you first')
   expect(await run($, 'stats')).toContain('- Rules in your notes: 1')
   await run($, 'project off')
   expect(((await $.prompt.submit(typed('add a timer'))) as any).text).toBe('add a timer')
   expect(seen.models).toEqual(['haiku'])
+})
+
+test('/lens rules writes to the notes only after a yes', async ($, on) => {
+  const wrote: string[] = []
+  on('fs.write', (_: any, e: any) => { wrote.push(e.path.replace(/\\/g, '/')); return { value: undefined } })
+  const seen = engine(on, { isOpen: true, answer: 'No' })
+  const said = await $.command.run({ command: 'lens', args: 'rules' } as any)
+  expect(said.text.includes('Nothing changed')).toBe(true)
+  expect(seen.asked.length).toBe(1)
+  expect(wrote).toEqual([])
+})
+
+test('/lens rules adds the sentences after a yes', async ($, on) => {
+  const wrote: string[] = []
+  on('fs.write', (_: any, e: any) => { wrote.push(e.path.replace(/\\/g, '/')); return { value: undefined } })
+  engine(on, { isOpen: true, answer: 'Add them to CLAUDE.md' })
+  await $.command.run({ command: 'lens', args: 'rules' } as any)
+  expect(wrote.length).toBe(1)
+  expect(wrote[0]!.endsWith('/work/tidewell/CLAUDE.md')).toBe(true)
 })

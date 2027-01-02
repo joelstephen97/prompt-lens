@@ -6,45 +6,25 @@ Domain: Photography
 
 | Question | Answer in bold |
 |---|---|
+| Photography: how far should this go? To change the area, type its name. | Quick: small, with the usual mistakes avoided<br>**Solid: cover what an expert would insist on**<br>As typed |
 | What mood should the picture have? | **Bright and friendly (recommended)**<br>Dramatic |
-| What will you shoot with? | **Phone (recommended)**<br>Camera with lenses |
 
 ## Sent instead
 
 **Original request:** plan a nice portrait photo of my friend
 
-**Goal:** Plan a flattering head-and-shoulders portrait of the person's friend, with a setup they can follow.
-
-**Light**
-- Use one soft key light, such as a large window out of direct sun or open shade. Place it about 45° to one side, slightly above eye level.
-- Add fill from a white wall or reflector on the opposite side. Get a catchlight in both eyes.
-- If the friend wears glasses, raise the light or tilt the chin and glasses slightly down until reflections clear the eyes.
-- Keep one colour of light. Turn off indoor lamps when using daylight, and set white balance to match.
-
-**Lens, distance and focus**
-- Shoot from about 1.5–2 m with a 70–105 mm full-frame equivalent, or the 2x–3x lens on a phone. This avoids enlarging the nose.
-- Start at f/2.8 and 1/200 s, raising ISO as needed. On a phone, use portrait mode and check the hair edges.
-- Focus on the nearer eye, with the camera at or just above eye level.
-
-**Background and pose**
-- Choose a plain, uncluttered background 2–3 m behind the friend, with no poles or bright patches around the head.
-- Turn the shoulders about 30° from the camera and bring the face back towards it. Ease the chin forward and slightly down.
-- Take 20–30 frames while talking with them, to catch relaxed expressions.
+**Get these right**
+- Specify light position and size: a large soft source, such as a window or 90 cm softbox, 45 degrees off-face, slightly above eye level, feathered.
+- Set fill with a reflector or second source, giving a key-to-fill ratio to match the mood, and make sure both eyes show a catchlight.
+- Give lens and distance: 85 mm full-frame equivalent at about 2 m; on a phone use 2x or 3x, never the close wide lens.
+- Focus on the near eye at about f/2.8, so both eyes stay sharp; turn the face only slightly if depth of field is shallow.
+- Put your friend 1.5 to 2 m from an uncluttered background, and use one colour temperature, switching off mixed room lamps.
+- Include simple posing direction: body angled 30 to 45 degrees, chin slightly forward and down, glasses tilted to kill reflections, shoot many frames while chatting.
 
 **Decided by me**
-- Mood: Bright and friendly. Use about a 2 to 1 key-to-fill ratio with a large soft source and a light background.
-- Camera: Phone. Give the steps for a phone: 2x–3x lens, portrait mode, tap the eye to focus and adjust exposure.
+- Mood: Bright and friendly. Use a 2 to 1 ratio with a large soft source.
 
 **Assumed, correct if wrong**
-- The portrait is head-and-shoulders, of one person.
-- No studio lights are available, so window light or open shade is used.
+- No studio gear is assumed: the plan should work with a phone or basic camera, window light or open shade, and a homemade reflector.
 
-**Out of scope:** Retouching and colour grading; Outfit, hair and makeup styling; Full-body or group shots; Studio flash setups.
-
-**Done when**
-- Both eyes are sharp and have a catchlight.
-- No glare covers the eyes, and nothing in the background appears to grow out of the head.
-- Skin tone looks natural, with detail kept in the highlights.
-- The friend likes at least one frame.
-
-The decisions above are settled, so don't ask about them again. Check any existing photos first and stay consistent with what is there. Keep the change contained: whatever is not mentioned here should stay as it was. If something assumed above does not exist yet and the request cannot work without it, add the simplest version and say so. If a point would need a wider change than that, tell me instead of doing it.
+The decisions above are settled, so don't ask about them again. Build the smallest thing that does this well. Handle the points above inside it, and add nothing else: no extra features, options, files or tests. If something exists already, fit into it and leave the rest as it was. Tell me in a line or two what you left out.

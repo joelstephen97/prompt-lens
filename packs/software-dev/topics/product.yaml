@@ -1,23 +1,13 @@
 title: Requirements and structure
 topics:
   - topic: new-project
-    you_might_say: [make an app, build a tool, new project, start a project, app idea]
-    experts_say: [user story, walking skeleton, scope, architecture decision, non-goals]
-    must_cover: [who uses it and for what, the one flow that must work first, main parts and how they talk, where data lives, how it runs and is deployed]
-    often_forgotten: [what it will not do, running cost, first-run setup]
+    you_might_say: [make an app, build a tool]
+    must_cover: [main parts and how they talk]
     decisions: [stack, app-users, hosting]
-    related: [data-model, api]
   - topic: feature
-    you_might_say: [add a feature, make it do, it should be able to, add support for]
-    experts_say: [acceptance criteria, edge cases, backwards compatibility, feature flag]
-    must_cover: [trigger and result, states including empty, loading and failed, effect on existing data and behaviour, who is allowed]
-    often_forgotten: [undo, repeated or double actions, very large or empty input]
-    decisions: []
-    related: [validation, error-handling]
+    you_might_say: [add a feature, make it do]
+    often_forgotten: [undo]
   - topic: refactor
-    you_might_say: [clean up, refactor, messy code, improve code, organise]
-    experts_say: [behaviour-preserving change, module boundary, coupling, characterisation tests]
-    must_cover: [what is wrong today and the target shape, tests that pin current behaviour first, small steps that each work]
-    often_forgotten: [mixing refactoring with new behaviour, public interfaces others use]
+    you_might_say: [clean up, refactor]
+    must_cover: [what is wrong today and the target shape]
     decisions: [refactor-scope]
-    related: [testing]

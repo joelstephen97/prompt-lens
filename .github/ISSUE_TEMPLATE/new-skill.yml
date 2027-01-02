@@ -35,6 +35,11 @@ body:
     validations:
       required: true
   - type: textarea
+    id: wrong
+    attributes:
+      label: What does AI get wrong about it?
+      description: Ask an AI something about your subject, and tell us what it made up. Add links to the official documents, if there are any.
+  - type: textarea
     id: words
     attributes:
       label: Which expert words matter, and what do they mean?

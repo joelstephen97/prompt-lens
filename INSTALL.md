@@ -4,7 +4,7 @@ Find your agent. Each part takes about a minute.
 
 | Your agent | What happens when you press Enter |
 |---|---|
-| [Claude Code](#claude-code) | In a new project, Prompt Lens asks its questions, then replaces your line with the brief. In a project with notes, it speaks up only when your line breaks a rule in them. |
+| [Claude Code](#claude-code) | For something new, Prompt Lens asks how far to go, then adds what an expert would check. In a project with notes, it speaks up only when your line breaks a rule in them. |
 | [Codex](#codex) | Prompt Lens adds a note to a rough line. In a new project, Codex then reads the expert knowledge and writes the brief itself. In a project with notes, it checks your line against them instead. |
 | [Cursor, Gemini CLI, OpenCode, Copilot and others](#other-agents) | Your agent decides when to use the skill. You can also ask for it by name. |
 | [Apps with no skills](#apps-with-no-skills) | You paste the knowledge in once. |
@@ -53,7 +53,7 @@ This works for Cursor, Gemini CLI, OpenCode, GitHub Copilot, Windsurf, Cline, Ze
 npx skills add joelstephen97/prompt-lens
 ```
 
-It asks which agents you use. Add `--global` to install it for every project.
+It asks which agents you use, and which skills you want. `prompt-lens` holds the common domains. Each rare skill, such as `fink-lsst`, is separate. Add `--global` to install it for every project.
 
 - The installer is [a separate tool](https://github.com/vercel-labs/skills). It sends usage data to its makers. To stop that, set `DISABLE_TELEMETRY=1` first.
 - **By hand:** copy the folder [`.agents/skills/prompt-lens`](.agents/skills/prompt-lens) into `.agents/skills` in your project.

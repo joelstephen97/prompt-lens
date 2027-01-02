@@ -11,9 +11,11 @@ export type Notes = {
   full: string
   /** This project has notes, so the assistant has something better than a brief to go by. */
   isOpen: boolean
+  /** There is code here already, so the line changes something and starts nothing new. */
+  hasCode: boolean
 }
 
-export const NO_NOTES: Notes = { about: '', full: '', isOpen: false }
+export const NO_NOTES: Notes = { about: '', full: '', isOpen: false, hasCode: false }
 
 const ABOUT = 1200
 const INTRO = 1500
@@ -38,28 +40,30 @@ async function listOf(reader: Reader, path: string): Promise<Listing> {
   return (await reader.list(path).catch(() => [])).filter(one => !one.isLink && (one.size ?? 0) <= HUGE)
 }
 
-/** Whether a project with notes is open, from file names alone. Reads no file. */
-export async function projectIsOpen(reader: Reader, root: string): Promise<boolean> {
-  return isProject(reader, root, await listOf(reader, root))
+const CODE = /\.([cm]?[jt]sx?|py|go|rs|java|kt|cs|cpp|cc?|h|hpp|rb|php|swift|dart|lua|gd|vue|svelte|astro|html|css|sql|ipynb|sh|ps1|tf)$|^(package\.json|pyproject\.toml|cargo\.toml|go\.mod|gemfile|composer\.json|makefile|dockerfile|project\.godot)$/i
+
+/** What kind of folder this is, from file names alone. Reads no file. */
+export async function lookAt(reader: Reader, root: string): Promise<Pick<Notes, 'isOpen' | 'hasCode'>> {
+  return kindOf(reader, root, await listOf(reader, root))
 }
 
-/** The project has notes, here or in the folders just below, as in a folder of projects.
- *  Without notes, a brief still helps: there is little for the assistant to go by. */
-async function isProject(reader: Reader, root: string, top: Listing): Promise<boolean> {
-  const has = (names: Listing) => names.some(one => !one.isDirectory && TOP.test(one.name))
-  if (has(top)) return true
+async function kindOf(reader: Reader, root: string, top: Listing): Promise<Pick<Notes, 'isOpen' | 'hasCode'>> {
+  const has = (names: Listing, kind: RegExp) => names.some(one => !one.isDirectory && kind.test(one.name))
+  const isOpen = has(top, TOP)
+  if (has(top, CODE)) return { isOpen, hasCode: true }
   const below = top.filter(one => one.isDirectory && !/^(\.|node_modules$)/.test(one.name)).slice(0, 30)
-  return (await Promise.all(below.map(one => listOf(reader, `${root}/${one.name}`)))).some(has)
+  return { isOpen, hasCode: (await Promise.all(below.map(one => listOf(reader, `${root}/${one.name}`)))).some(names => has(names, CODE)) }
 }
 
 export async function projectNotes(reader: Reader, root: string, request: string): Promise<Notes> {
   const top = await listOf(reader, root)
   const files = (await Promise.all((await find(reader, root, top)).map(path => reader.read(path).then(clean, () => '')))).filter(Boolean)
-  const isOpen = files.length > 0 || (await isProject(reader, root, top))
-  if (files.length === 0) return { ...NO_NOTES, isOpen }
+  const { isOpen: isNamed, hasCode } = await kindOf(reader, root, top)
+  const isOpen = isNamed || files.length > 0
+  if (files.length === 0) return { ...NO_NOTES, isOpen, hasCode }
   const about = files[0]!.slice(0, ABOUT)
   const whole = files.join('\n\n')
-  if (whole.length <= WHOLE) return { about, full: whole, isOpen }
+  if (whole.length <= WHOLE) return { about, full: whole, isOpen, hasCode }
 
   const blocks = files.flatMap(split)
   const chosen = new Set<Block>()
@@ -82,7 +86,7 @@ export async function projectNotes(reader: Reader, root: string, request: string
     heading = one.heading
     return isNew && heading ? `\n${heading}\n${one.text}` : one.text
   })
-  return { about, full: full.join('\n').trim().slice(0, WHOLE), isOpen }
+  return { about, full: full.join('\n').trim().slice(0, WHOLE), isOpen, hasCode }
 }
 
 /** README first, then agent rules, then up to three design notes, newest name first. */

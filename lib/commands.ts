@@ -6,16 +6,17 @@ import type { Pack } from './packs.ts'
 export type Settings = { questions: boolean; review: boolean; history: boolean; project: boolean }
 export const DEFAULTS: Settings = { questions: true, review: false, history: true, project: true }
 
-/** How many lines became briefs, by domain. It never leaves the computer. */
+/** How many lines were changed, by domain, and how many questions you were asked and
+ *  answered. It never leaves the computer. */
 export type Stats = { [domain: string]: number }
 
-type Simple = 'status' | 'on' | 'off' | 'forget' | 'last' | 'undo' | 'domains' | 'stats' | 'help'
+type Simple = 'status' | 'on' | 'off' | 'forget' | 'last' | 'undo' | 'domains' | 'stats' | 'rules' | 'help'
 type Named = 'domain' | 'new' | 'approve'
 export type Command = { kind: Simple } | { kind: Named; name: string } | { kind: 'set'; setting: keyof Settings; value: boolean }
 
 export const HELP = `/lens                       what is on, the domain, and what happened to your last line
 /lens on | off              turn it on or off in every session
-/lens questions on | off    off: no questions, it takes the recommended answers
+/lens questions on | off    off: no questions and no rule check
 /lens review on | off       on: the brief waits in your prompt box until you send it
 /lens history on | off      off: it never reads earlier messages
 /lens project on | off      off: it never reads your project's README and design notes
@@ -23,14 +24,15 @@ export const HELP = `/lens                       what is on, the domain, and wha
 /lens domain <name>         choose the domain yourself, such as: web game
 /lens last                  your last line beside what was sent
 /lens undo                  put your last line back in the box, to send as you typed it
-/lens stats                 how many briefs it has written
+/lens stats                 what it changed, and how often you answered or pressed Esc
+/lens rules                 add the rule check to your project's own notes, for every agent
 /lens forget                forget this session's domain, decisions and project facts
 /lens new <domain>          draft a new domain
 /lens approve <domain>      start using a draft
-ask: <line>                 in a project: ask me what only I can decide first
+ask: <line>                 in a project: ask how far to go, even here
 raw: <line>                 send one line exactly as typed`
 
-const SIMPLE: readonly string[] = ['status', 'on', 'off', 'forget', 'last', 'undo', 'domains', 'stats', 'help'] satisfies Simple[]
+const SIMPLE: readonly string[] = ['status', 'on', 'off', 'forget', 'last', 'undo', 'domains', 'stats', 'rules', 'help'] satisfies Simple[]
 const NAMED: readonly string[] = ['domain', 'new', 'approve'] satisfies Named[]
 
 export function readCommand(args: string): Command {
@@ -75,12 +77,13 @@ export function explain(why: string): string {
     long: 'it is already long',
     dismissed: 'you closed the question',
     'said no': 'you said no',
-    'switch declined': 'you kept it as typed',
     'no such pack': 'there is no domain with that name',
     'no packs': 'no domain loaded',
+    'under way': 'it carries on with what you are doing, and nothing new starts',
   }
-  if (why === 'rule') return 'sent with your answer about a rule in your notes'
-  return known[why] ? `sent as typed, because ${known[why]}` : 'turned into a brief'
+  if (why === 'rule') return 'sent with a request to ask you first, because it may break a rule in your notes'
+  if (why === 'nudge') return 'sent with a few sentences that tell Claude to think like an expert first (/lens last shows them)'
+  return known[why] ? `sent as typed, because ${known[why]}` : 'sent the way you chose (/lens last shows it)'
 }
 
 export type Now = { session: Session; settings: Settings; isOff: boolean; packs: Pack[]; drafts: Pack[]; problems: string[] }
@@ -111,10 +114,15 @@ export function showDomains(packs: Pack[], drafts: Pack[]): string {
   ].join('\n')
 }
 
-export function showStats(stats: Stats, packs: Pack[]): string {
+export function showStats({ asked = 0, answered = 0, ...stats }: Stats, packs: Pack[]): string {
   const rows = Object.entries(stats).sort(([, a], [, b]) => b - a)
   const total = rows.reduce((sum, [, count]) => sum + count, 0)
-  if (!total) return 'No briefs yet. Type a rough line, such as: add a health bar'
-  const name = (id: string) => { const pack = packs.find(one => one.id === id); return pack ? titleOf(pack, packs) : id === 'rule' ? 'Rules in your notes' : id }
-  return [`${total} ${total === 1 ? 'brief' : 'briefs'} written on this computer.`, ...rows.map(([id, count]) => `- ${name(id)}: ${count}`)].join('\n')
+  if (!total && !asked) return 'Nothing yet. In an empty folder, type a rough line, such as: make a snake game'
+  const named: Record<string, string> = { rule: 'Rules in your notes', nudge: 'Expert sentences added to a line about your code' }
+  const name = (id: string) => { const pack = packs.find(one => one.id === id); return pack ? titleOf(pack, packs) : named[id] ?? id }
+  return [
+    `${total} ${total === 1 ? 'line' : 'lines'} changed on this computer.`,
+    ...rows.map(([id, count]) => `- ${name(id)}: ${count}`),
+    ...(asked ? [`Questions: ${asked} asked, ${answered} answered, ${asked - answered} closed with Esc.`] : []),
+  ].join('\n')
 }

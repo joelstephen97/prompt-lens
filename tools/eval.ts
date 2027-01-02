@@ -4,7 +4,7 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { DRAFT_SCHEMA, QUESTION_SCHEMA, SORT_SCHEMA, draftSystem, questionSystem, sortSystem, userMessage } from '../lib/ask.ts'
-import { passReason } from '../lib/filter.ts'
+import { changesNothing, passReason } from '../lib/filter.ts'
 import { checkRules, tidyDraft, tidySort } from '../lib/flow.ts'
 import { loadPacks } from '../lib/packs.ts'
 import { NO_NOTES, projectNotes } from '../lib/project.ts'
@@ -55,9 +55,9 @@ if (kind === 'rules') {
   const cases = share(DOMAIN_CASES)
   await pool(cases, 6, async one => {
     const got = await sort(one.text, one.recent).catch(error => ({ action: 'error', fit: String(error), domains: [] as string[] }))
-    const isAsking = got.action === 'refine' && (got.fit === 'unclear' || got.fit === 'between')
+    const isUnsure = got.action === 'refine' && (got.fit === 'unclear' || got.fit === 'between')
     const isRight = got.action === 'refine' && got.fit === 'sure' && one.want.includes(got.domains[0])
-    if (!isRight && !(isAsking && one.want.includes('ask'))) miss(`"${one.text}" wanted ${one.want.join('|')}, got ${got.action}/${got.fit} ${got.domains.join()}`)
+    if (!isRight && !(isUnsure && one.want.includes('ask'))) miss(`"${one.text}" wanted ${one.want.join('|')}, got ${got.action}/${got.fit} ${got.domains.join()}`)
   })
   console.log(`domain: ${cases.length - bad}/${cases.length} right, ${((Date.now() - started) / 1000).toFixed(0)} s`)
 } else if (kind === 'silent') {
@@ -76,15 +76,15 @@ if (kind === 'rules') {
     const pack = packs.find(each => each.id === one.domain)!
     const at = Date.now()
     try {
-      const draft = tidyDraft(await complete({ model: 'sonnet', system: folder ? questionSystem(pack, packs) : draftSystem(pack, packs), prompt: userMessage({ text: one.text, project: (await notesFor(one.text)).full, recent: [] }), schema: folder ? QUESTION_SCHEMA : DRAFT_SCHEMA, maxTokens: 4000, timeoutMs: 60000 }), folder !== '')
+      const draft = tidyDraft(await complete({ model: 'sonnet', system: folder ? questionSystem(pack, packs) : draftSystem(pack, packs), prompt: userMessage({ text: one.text, project: (await notesFor(one.text)).full, recent: [] }), schema: folder ? QUESTION_SCHEMA : DRAFT_SCHEMA, maxTokens: 2500, timeoutMs: 60000 }))
       times.push((Date.now() - at) / 1000)
       const all = JSON.stringify(draft)
       const asked = draft.decisions.map(each => each.question).join(' ')
       const wrong = [
-        ...(draft.action === 'refine' ? [] : [`action ${draft.action}`]),
+        ...(folder || draft.points.length ? [] : ['no points']),
         ...(folder ? [] : one.must).filter(want => !want.test(all)).map(want => `no ${want}`),
-        ...(one.asks && !one.asks.test(asked) ? [`did not ask ${one.asks}: ${asked}`] : []),
-        ...(draft.decisions.length > (one.maxAsks ?? 4) ? [`asked ${draft.decisions.length}`] : []),
+        ...(folder && one.asks && !one.asks.test(asked) ? [`did not ask ${one.asks}: ${asked}`] : []),
+        ...(draft.decisions.length > Math.min(one.maxAsks ?? 2, 2) ? [`asked ${draft.decisions.length}`] : []),
         ...(/immersive|dynamic gameplay|seamless|engaging experience|robust/i.test(all) ? ['filler words'] : []),
       ]
       if (wrong.length) miss(`[${one.domain}] "${one.text}": ${wrong.join('; ')}`)
@@ -109,14 +109,15 @@ async function rules(): Promise<void> {
   await pool(share(all), 7, async one => {
     const notes = one.root ? (await projectNotes(reader, one.root, one.line)).full : one.notes
     const at = Date.now()
-    const got = await checkRules(one.line, notes, [], [], call => complete({ ...call, model: (process.argv[5] as 'haiku') ?? call.model })).catch(error => String(error))
+    // As on Enter: a line that one of the free filters lets through is never checked.
+    const got = passReason(one.line) || changesNothing(one.line) ? null : await checkRules(one.line, notes, [], [], call => complete({ ...call, model: (process.argv[5] as 'haiku') ?? call.model })).catch(error => String(error))
     times.push((Date.now() - at) / 1000)
     if (typeof got === 'string') return miss(`[${one.name}] "${one.line}": ${got}`)
     if (one.rule) stops += 1
     if (one.rule && !got) { missed += 1; miss(`[${one.name}] "${one.line}" broke a rule and went through`) }
     else if (one.rule && !one.rule.test(got!.rule)) miss(`[${one.name}] "${one.line}" stopped at another rule: ${got!.rule}`)
     else if (!one.rule && got) { nagged += 1; miss(`[${one.name}] "${one.line}" was stopped for nothing: ${got.rule} (${got.why})`) }
-    if (got && process.env.SHOW) console.log(`  ${one.line}\n    "${got.rule}"\n${got.options.map(each => `    ${each.way}: ${each.label}`).join('\n')}`)
+    if (got && process.env.SHOW) console.log(`  ${one.line}\n    "${got.rule}"`)
   })
   times.sort((a, b) => a - b)
   console.log(`rules: ${stops - missed}/${stops} broken rules caught, ${nagged}/${share(all).length - stops} stopped for nothing, typical ${times[times.length >> 1]?.toFixed(1)} s, slowest ${times.at(-1)?.toFixed(1)} s`)

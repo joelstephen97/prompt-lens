@@ -63,7 +63,7 @@ try {
   if (seen.includes('Prompt Lens: if this message is a short')) problems.push('the Enter hook added a note to a reply')
   seen = ''
   await run(NAMED)
-  if (!seen.includes('Decide if the request needs a brief')) problems.push(`"${NAMED}" did not load the skill`)
+  if (!seen.includes('ask one question first, and only if the request is short or vague')) problems.push(`"${NAMED}" did not load the skill`)
 } finally {
   model.close()
   await rm(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })

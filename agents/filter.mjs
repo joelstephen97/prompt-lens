@@ -54,6 +54,8 @@ export function withoutAsk(text        )         {
 export function changesNothing(text        )          {
   const line = text.trim().toLowerCase()
   if (/^(how about|what about|what if|why not|why don'?t|why can'?t)\b/.test(line)) return false
+  // "when someone wins show a star" is a request, and "when does it save" is not.
+  if (/^(when|where|who|which)\b/.test(line) && !/\?$/.test(line) && !/^(when|where|who|which)('s)?( \w+)? (is|are|was|were|do|does|did|can|could|should|will|would|has|have)\b/.test(line)) return false
   return /^(what|why|how|where|when|who|which|explain)\b/.test(line) || /^(commit|git|run the (tests?|build|linter?|app|game))\b/.test(line)
 }
 

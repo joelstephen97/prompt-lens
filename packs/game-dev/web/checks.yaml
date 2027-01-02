@@ -1,5 +1,0 @@
-web-platform:
-  - playable within 5 seconds on a mid-range phone over a 4G connection
-  - switching tabs mid-action and returning causes no jump, stuck key or stray sound
-  - works in current Chrome, Safari and Firefox, on desktop and phone
-  - steady 60 frames per second for 5 minutes on a mid-range phone

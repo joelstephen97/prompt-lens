@@ -1,7 +1,7 @@
 {
   "name": "prompt-lens",
-  "version": "0.5.0",
-  "description": "Turns a short, rough request into the brief an expert would write. Knows game development, web games, software, web apps and quant trading.",
+  "version": "0.7.0",
+  "description": "Makes your agent check what an expert would check, and asks before you break a rule in your own notes. Knows game development, web games, software, web apps and quant trading.",
   "author": { "name": "joelstephen97" },
   "homepage": "https://github.com/joelstephen97/prompt-lens",
   "repository": "https://github.com/joelstephen97/prompt-lens",
@@ -18,6 +18,6 @@
     "capabilities": [],
     "composerIcon": "./.claude-plugin/icon.png",
     "logo": "./.claude-plugin/icon.png",
-    "defaultPrompt": ["character should be able to run", "add login to my api", "backtest my moving average strategy"]
+    "defaultPrompt": ["make a snake game", "make a page where customers can book a time", "backtest my moving average strategy"]
   }
 }

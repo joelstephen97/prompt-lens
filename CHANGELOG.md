@@ -1,5 +1,17 @@
 # Changes
 
+## 0.7.0
+
+- **The first rare skill: Fink alerts from the Rubin Observatory.** Claude alone got 25 of 44 answers right, and 38 of 44 with the skill. Your agent loads it by itself.
+- **Prompt Lens looks at the project Claude is working in.** Before, it looked only at the folder you started in, so it could miss your notes.
+- **When your line breaks a rule, Claude reads the code and then asks.** The question now names what is in your project.
+- **It stays out of running conversations.** It speaks up there only when you start something new, or when your line breaks a rule in your notes.
+- **In a project with code but no notes, it asks nothing.** It adds five sentences that tell Claude to find what usually goes wrong. In our tests, this beat a full brief.
+- **The first question is now Quick, Solid or As typed.** Before, it asked about the domain, and then up to four questions.
+- **Briefs are shorter.** The results have about half as much code as with 0.5.0, and you wait less.
+- **`/lens rules`** adds the free rule check to your `CLAUDE.md` and `AGENTS.md`, after you say yes.
+- **The domains have half as many words.** Claude already knew most of them, and the results stayed the same.
+
 ## 0.5.0
 
 - **In a project with notes, Prompt Lens now checks your line against your own rules.** If you wrote "no accounts" and then type `add a login`, it quotes the rule and asks which way to go. Everything else goes through as you typed it.
